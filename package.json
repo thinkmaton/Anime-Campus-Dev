@@ -1,0 +1,47 @@
+{
+  "name": "anime-campus",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "vite",
+    "preview": "vite preview",
+    "build": "tsc --noEmit && vite build",
+    "generate": "node tools/generate.mjs",
+    "generate:campus": "npm run generate",
+    "generate:buildings": "npm run generate -- --buildings",
+    "generate:vegetation": "npm run generate -- --vegetation",
+    "export:models": "npm run generate -- --force",
+    "optimize": "node tools/optimize.mjs",
+    "validate": "node tools/validate.mjs",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "test:memories": "node tests/memories.mjs",
+    "test:routes": "node tests/campus-class14.mjs && node tests/campus-square.mjs",
+    "generate:students": "node tools/student-models.mjs",
+    "bench:students": "node tools/bench-crowd.mjs . test-results/crowd.json",
+    "bench:motion": "node tools/bench-motion.mjs . test-results/motion.json",
+    "generate:crowd": "node tools/crowd-lod.mjs",
+    "bench:views": "node tools/bench-student-views.mjs",
+    "test:mobile": "node tests/mobile.mjs",
+    "previews:memories": "node tools/memory-previews.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.2.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.2.1",
+    "@types/node": "^22.20.8",
+    "@types/three": "0.180.0",
+    "meshoptimizer": "0.25.0",
+    "playwright-core": "^1.56.1",
+    "prettier": "^3.6.2",
+    "typescript": "5.9.3",
+    "vite": "^7.3.1"
+  }
+}

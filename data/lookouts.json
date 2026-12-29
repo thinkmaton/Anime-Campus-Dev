@@ -1,0 +1,179 @@
+[
+  {
+    "title": "兰溪湖十字桥",
+    "place": "bridge",
+    "from": [
+      -181,
+      65,
+      188
+    ],
+    "target": [
+      -179,
+      0,
+      150
+    ],
+    "reference": "03:50"
+  },
+  {
+    "title": "旧址中轴",
+    "place": "terrace",
+    "from": [
+      -6,
+      23,
+      4
+    ],
+    "target": [
+      0,
+      4,
+      -56
+    ],
+    "reference": "00:42"
+  },
+  {
+    "title": "逸仙湖与泳池",
+    "place": "swim",
+    "from": [
+      -189,
+      49,
+      18
+    ],
+    "target": [
+      -215,
+      0,
+      -64
+    ],
+    "reference": "00:26"
+  },
+  {
+    "title": "湖畔红楼",
+    "place": "arch",
+    "from": [
+      -198,
+      25,
+      -46
+    ],
+    "target": [
+      -154,
+      7,
+      -55
+    ],
+    "reference": "01:42"
+  },
+  {
+    "title": "完美天象馆",
+    "place": "planetarium",
+    "from": [
+      -48,
+      25,
+      123
+    ],
+    "target": [
+      -40,
+      5,
+      91
+    ],
+    "reference": "02:22"
+  },
+  {
+    "title": "新科学馆内院",
+    "place": "laboratory",
+    "from": [
+      -133,
+      51,
+      122
+    ],
+    "target": [
+      -149,
+      4,
+      75
+    ],
+    "reference": "02:58"
+  },
+  {
+    "title": "艺术宫水岸",
+    "place": "arts",
+    "from": [
+      -142,
+      17,
+      176
+    ],
+    "target": [
+      -104,
+      4,
+      155
+    ],
+    "reference": "03:30"
+  },
+  {
+    "title": "田径场看台",
+    "place": "track",
+    "from": [
+      -20,
+      27,
+      235
+    ],
+    "target": [
+      -65,
+      3,
+      204
+    ],
+    "reference": "03:38"
+  },
+  {
+    "title": "逸仙湖 · 纪中号",
+    "place": "ship",
+    "from": [
+      -202,
+      12,
+      -33
+    ],
+    "target": [
+      -186,
+      3,
+      -49
+    ],
+    "reference": "00:26"
+  },
+  {
+    "title": "高二学堂",
+    "place": "senior2",
+    "from": [
+      -173,
+      39,
+      246
+    ],
+    "target": [
+      -184,
+      2,
+      202
+    ]
+  },
+  {
+    "title": "高三学堂双楼",
+    "place": "humanities",
+    "from": [
+      -202,
+      56,
+      -87
+    ],
+    "target": [
+      -245,
+      3,
+      -149
+    ]
+  },
+  {
+    "title": "第一餐厅",
+    "place": "canteen",
+    "from": [
+      -101,
+      21,
+      -166
+    ],
+    "target": [
+      -117,
+      3,
+      -199
+    ]
+  }
+]

@@ -1,0 +1,51 @@
+[
+  {
+    "name": "Anime male body",
+    "author": "adrix89",
+    "author_url": "https://opengameart.org/users/adrix89",
+    "source": "https://opengameart.org/content/anime-male-body",
+    "download": "https://opengameart.org/sites/default/files/animemal1.blend",
+    "checked_on": "2026-12-26",
+    "license": "CC0-1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "license_evidence": "OpenGameArt 该作品页 License(s) 标注 CC0，逐项核对链接为 http://creativecommons.org/publicdomain/zero/1.0/",
+    "author_description": "Female version here: http://opengameart.org/content/anime-female-body",
+    "bytes": 156832,
+    "sha256": "ba4b2da92947e78eb02a2316ae27947ff461cf54b6969c1316b7d5f19d032649",
+    "file": "animemal1.blend",
+    "attribution_required": false,
+    "license_notes": "CC0 允许修改、商用及分发，保留作者与来源记录。仅采用作者的通用网格，勿把预览图片用作贴图。",
+    "mesh": {
+      "blender_header": "BLENDER_v256",
+      "object": "Mesh.000",
+      "vertices": 1215,
+      "faces": 1262,
+      "triangles": 2392
+    }
+  },
+  {
+    "name": "Anime female body (v2)",
+    "author": "adrix89",
+    "author_url": "https://opengameart.org/users/adrix89",
+    "source": "https://opengameart.org/content/anime-female-body",
+    "download": "https://opengameart.org/sites/default/files/animefem_2.blend",
+    "checked_on": "2026-12-26",
+    "license": "CC0-1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "license_evidence": "OpenGameArt 该作品页 License(s) 标注 CC0，逐项核对链接为 http://creativecommons.org/publicdomain/zero/1.0/",
+    "author_description": "Male version: http://opengameart.org/node/4900 Update: new ver 2 with male limbs and better proportions You still have ver 1 if you want denser hands",
+    "bytes": 175233,
+    "sha256": "f55704610720b9d6f844386e61940425cf043ea8a4e9ac97e4e1b59f858ea1ba",
+    "file": "animefem_2.blend",
+    "attribution_required": false,
+    "license_notes": "CC0 允许修改、商用及分发，保留作者与来源记录。仅采用作者的通用网格，勿把预览图片用作贴图。",
+    "mesh": {
+      "blender_header": "BLENDER_v254",
+      "object": "Mesh.002",
+      "vertices": 1313,
+      "faces": 1367,
+      "triangles": 2580
+    },
+    "limb_note_exact": "Update: new ver 2 with male limbs and better proportions"
+  }
+]

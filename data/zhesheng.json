@@ -1,0 +1,8 @@
+{
+  "building": "canteen",
+  "offset": [0, 0.055, 31.5],
+  "rotation": 90,
+  "size": [38,48],
+  "references": ["zhesheng-stage","zhesheng-steps","zhesheng-hedges","zhesheng-pillars"],
+  "confidence": "用户确认在第一饭堂对面。距离、朝向、石柱与花坛位置按校园现有模型和活动影像估算。"
+}

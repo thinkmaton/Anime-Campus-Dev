@@ -1,0 +1,19 @@
+{
+  "source": "aerial-bv1qa4y1f7ak",
+  "observedAt": ["00:34", "00:42", "00:46"],
+  "dimensions": "estimate",
+  "minX": -60,
+  "maxX": 60,
+  "minZ": -110,
+  "maxZ": -38,
+  "height": 2.4,
+  "monumentZ": -51,
+  "flights": [
+    { "edge": "south", "offset": 0, "width": 15, "run": 6, "count": 15 },
+    { "edge": "south", "offset": -32, "width": 4.5, "run": 5.4, "count": 15 },
+    { "edge": "south", "offset": 32, "width": 4.5, "run": 5.4, "count": 15 },
+    { "edge": "west", "offset": -74, "width": 6, "run": 5.6, "count": 15 },
+    { "edge": "east", "offset": -74, "width": 6, "run": 5.6, "count": 15 },
+    { "edge": "north", "offset": 23, "width": 5, "run": 6, "count": 15 }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "ground": [
+    "#70ac59",
+    "#b3ce64"
+  ],
+  "fog": "#c2e6fa",
+  "sun": "#fff0d2",
+  "skyLight": "#cee5ff",
+  "bounce": "#e3dcea",
+  "brick": "分层红砖与顶点环境遮蔽",
+  "water": "#61bebb"
+}

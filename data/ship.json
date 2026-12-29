@@ -1,0 +1,22 @@
+{
+  "id": "jizhong-ship",
+  "name": "纪中号",
+  "hullText": "紀中號",
+  "x": -186,
+  "z": -49.2,
+  "w": 6.1,
+  "d": 15.6,
+  "shoreZ": -41,
+  "deckY": 1.56,
+  "entryX": -191.1,
+  "walkWidth": 1.94,
+  "landingZ": -46.8,
+  "steps": 10,
+  "showPennants": true,
+  "references": ["ship", "ship-2017", "guide", "aerial-bv1qa4y1f7ak"],
+  "confidence": {
+    "site": "导览图和航拍 00:26、00:54 确认逸仙湖南端一带，坐标、角度和尺寸为估算。",
+    "appearance": "侧前方照片可辨木板船体、船名、桅杆、灰柱白索和岸链。三角彩旗取自 2017 年夜景，未确认常设。",
+    "access": "登船道、甲板布置、通行与护栏为游戏设计，不表示现实船体开放。"
+  }
+}

@@ -1,0 +1,35 @@
+# 纪中之夏 · 素材与许可
+
+本页单独说明游戏资产的使用范围。代码许可不自动覆盖模型、美术、音频、场景数据、商标或第三方内容。项目自制资产供本项目的运行、测试和协作开发使用。若要单独提取、转售或用于其他项目，请先获得相应权利人的许可。下列第三方作品保留各自的许可。
+
+## 项目美术与角色声音
+
+- **场景与角色**　Anime Campus 项目使用 Blender、Three.js 和程序绘图制作校园模型、场景道具、人物、动作、UI 和纸飞机图案。班会沿用正式游戏的蔡老师角色与棒球衫造型，领唱保留独立动漫造型。游戏内缩略图取自三维场景。校名用于说明创作原型，作品与校方无隶属关系。
+- **角色模型与校服**　[班会模型](public/assets/actors/meeting.glb)使用项目自制网格及绘制贴图，含四档精度。未附真人照片、原始视频或私人录音。校服[胸章](src/memories/crest.ts)由程序参考[学校公开图案](https://zsjz.zsedu.cn/uploads/1/image/public/202402/20240201163405_walsgn45sx.jpg)简化重绘，未附原图。相关标志、姓名和肖像权利属于各自权利人。本项目许可不授予这些独立权利，也不代表校方或个人背书。涉及使用范围或下架请见 [SECURITY.md](SECURITY.md)。
+- **环境与提示声**　项目通过 OpenAI 图像生成工具制作天空，经缩放和 WebP 编码后存为 `public/assets/environments/summer.webp`。开场的两音提示由 Web Audio 振荡器生成。
+- **班会台词**　项目发起人提供文本并授权使用 OpenAI Sound 原创虚构音色制作普通话配音。两段成品经剪辑、高通、淡入淡出、响度调整及限幅，编码为 32 kHz 单声道 MP3。它们只供本项目运行和协作，未提供独立音色或真人录音。生成服务见 [OpenAI 使用条款](https://openai.com/policies/terms-of-use/)。可通过下表中的文件链接取得项目版本。
+
+| 项目文件 | 台词 | 字节数 |
+| --- | --- | ---: |
+| [encourage.mp3](public/assets/audio/encourage.mp3) | 阳光自信，全力以赴 | 32,264 |
+| [choices.mp3](public/assets/audio/choices.mp3) | 每一科都有容易和难的题，你们要学会放弃 | 62,756 |
+
+## 第三方素材
+
+下列音效和人物底模于 2026 年 12 月 26 日按作品页面逐项核对为 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)。允许修改与再分发，无强制署名。该许可限于列出的原作品。
+
+| 作品与作者 | 原始来源与下载 | 项目内的处理 |
+| --- | --- | --- |
+| Forest Ambience · TinyWorlds | [OpenGameArt](https://opengameart.org/content/forest-ambience) · [MP3](https://opengameart.org/sites/default/files/Forest_Ambience.mp3) | [campus.mp3](public/assets/audio/campus.mp3)，增益 25 dB，32 kHz 立体声 |
+| RPG Audio · Kenney Vleugels | [Kenney 下载页](https://kenney.nl/assets/rpg-audio)，压缩包内附 License.txt | Audio/footstep00.ogg 和 footstep01.ogg 分别转为 [step0.mp3](public/assets/audio/step0.mp3) 和 [step1.mp3](public/assets/audio/step1.mp3)，增益 −2 dB，32 kHz 单声道 |
+| Anime male body · adrix89 | [OpenGameArt](https://opengameart.org/content/anime-male-body) · [原模型](https://opengameart.org/sites/default/files/animemal1.blend) | 提取头、手、腿部网格，用于早期造型与三种手势 |
+| Anime female body (v2) · adrix89 | [OpenGameArt](https://opengameart.org/content/anime-female-body) · [原模型](https://opengameart.org/sites/default/files/animefem_2.blend) | 提取头和腿部截面，调整面部轮廓与服装适配 |
+
+底模版本与 SHA-256 见 [blender/students/sources.json](blender/students/sources.json)。当前普通学生使用项目自制的头部和服装曲面，手势继续使用改编后的网格。
+
+- **字体**　[Ma Shan Zheng](https://github.com/google/fonts/tree/main/ofl/mashanzheng) 由 The Ma Shan Zheng Project Authors 制作。项目使用 Google Fonts 提供的标题字形子集 [title.ttf](public/assets/fonts/title.ttf)。再分发时保留 [SIL OFL 1.1 和版权声明](public/assets/fonts/OFL.txt)。
+- **运行库**　[Three.js](https://github.com/mrdoob/three.js) 与 [meshoptimizer](https://github.com/zeux/meshoptimizer) 使用 MIT 许可。分发游戏时请保留 [第三方版权与许可全文](public/THIRD_PARTY.txt)。
+
+## 新增素材
+
+请逐项记录作者、出处、下载方式、许可依据、修改、署名要求及使用范围。[校园资料索引](references/README.md) 仅供建模考据。请勿把未授权照片、视频、录音、个人信息或识别性标志加入仓库、发布包或公开讨论。

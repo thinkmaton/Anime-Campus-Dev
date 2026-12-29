@@ -1,0 +1,89 @@
+name: Campus CI and Pages
+'on':
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Keep a running publication and its verification together. Only the newest
+# pending main build needs to run. PRs never share the production queue.
+concurrency:
+  group: campus-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    name: campus-verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run validate
+      - run: npm test
+      - run: npm run build
+      - run: node tools/release.mjs prepare dist "$GITHUB_SHA"
+      - name: Save the verified site for this run
+        if: github.event_name != 'pull_request' && github.repository == 'thinkmaton/Anime-Campus-Dev' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-${{ github.run_id }}
+          path: dist/
+          if-no-files-found: error
+          include-hidden-files: false
+          overwrite: true
+          retention-days: 7
+
+  publish:
+    name: Publish and verify the game
+    if: github.event_name != 'pull_request' && github.repository == 'thinkmaton/Anime-Campus-Dev' && github.ref == 'refs/heads/main'
+    needs: verify
+    environment:
+      name: pages-production
+      url: https://thinkmaton.github.io/Anime-Campus/
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/release.mjs
+            /tools/publish-pages.sh
+            /tools/check-live.mjs
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site-${{ github.run_id }}
+          path: dist
+          digest-mismatch: error
+      - run: node tools/release.mjs verify dist "$GITHUB_SHA"
+      - name: Publish only dist and .nojekyll
+        id: publish
+        env:
+          PAGES_DEPLOY_KEY: ${{ secrets.PAGES_DEPLOY_KEY }}
+        run: bash tools/publish-pages.sh publish
+      - name: Verify the live game and every asset
+        id: check
+        if: steps.publish.outputs.commit != ''
+        run: node tools/check-live.mjs dist "$GITHUB_SHA"
+      - name: Restore the previous site if the published version is still current
+        if: failure() && steps.check.outcome == 'failure' && steps.publish.outputs.commit != ''
+        env:
+          PAGES_DEPLOY_KEY: ${{ secrets.PAGES_DEPLOY_KEY }}
+          PUBLISHED_COMMIT: ${{ steps.publish.outputs.commit }}
+        run: bash tools/publish-pages.sh rollback
