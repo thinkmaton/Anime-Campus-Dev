@@ -159,7 +159,8 @@ export function dialog(type: string, x: number, z: number, yaw: number, active: 
           `<label>${label}<input type="checkbox" data-option="${id}" ${prefs[id as keyof typeof prefs] ? 'checked' : ''}></label>`
       )
       .join('')}</div>
-    ${landscapeButton(true)}<button class="fill" id="screen">${icon('full')}切换全屏</button>`
+    ${landscapeButton(true)}<button class="fill" id="screen">${icon('full')}切换全屏</button>
+    <a id="studioLink" href="./teacher.html" target="_blank" rel="noopener">教师建模工作室 ↗</a>`
   }
   panel.innerHTML = html
   $('overlay').hidden = false

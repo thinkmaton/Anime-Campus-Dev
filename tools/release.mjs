@@ -8,11 +8,17 @@ const folders = [
   'assets',
   ...['actors', 'audio', 'environments', 'fonts', 'models', 'views'].map((s) => 'assets/' + s),
 ]
+const pages = ['index.html', 'teacher.html']
+// Only this audio-only export is authorized for classroom playback.
+const song = 'assets/audio/class14-song.m4a'
+const songDigest = 'a456a58544fb74108d7e983cb5a61abc3753900ee82950145e4c3def306d5e8d'
 const required = [
-  'index.html',
+  ...pages,
+  song,
   'plane.svg',
   'THIRD_PARTY.txt',
   'assets/actors/meeting.glb',
+  'assets/actors/teacher-library.glb',
   'assets/models/class14-0.glb',
   'assets/models/class14.json',
   'assets/models/gate-0.glb',
@@ -41,8 +47,9 @@ function check(ok, message) {
 function scan(root, verify) {
   const files = Object.create(null)
   const names = new Set()
+  const html = new Map()
   let total = 0
-  let html, metadata
+  let metadata
   function walk(dir) {
     const path = join(root, dir)
     check(lstatSync(path).isDirectory(), 'Expected a directory, not a link: ' + dir)
@@ -80,17 +87,30 @@ function scan(root, verify) {
       if (/\.(?:html|js|css|json|svg|txt)$/.test(key)) {
         const text = data.toString('utf8')
         check(!sensitive.test(text), 'Sensitive content in ' + key)
-        if (key === 'index.html') html = text
+        if (pages.includes(key)) html.set(key, text)
       }
       files[key] = hash(data)
     }
   }
   walk('')
   for (const key of required) check(files[key], 'Missing file: ' + key)
-  const entry = html.match(/<script\b[^>]*\bsrc=["']([^"']+)["']/i)?.[1]
-  check(entry?.startsWith('./assets/') && entry.endsWith('.js'), 'Missing relative JS entry')
-  for (const [, ref] of html.matchAll(/\b(?:href|src)=["']([^"']+)["']/gi)) {
-    check(ref.startsWith('./') && files[ref.slice(2)], 'Missing or non-relative index.html resource')
+  check(files[song] === songDigest, 'Unapproved classroom audio')
+  for (const [page, text] of html) {
+    const entry = text.match(/<script\b[^>]*\bsrc=["']([^"']+)["']/i)?.[1]
+    check(entry?.startsWith('./assets/') && entry.endsWith('.js'), 'Missing relative JS entry in ' + page)
+    for (const [tag] of text.matchAll(/<[a-z][^>]*>/gi)) {
+      for (const [, attr, ref] of tag.matchAll(/\b(href|src)\s*=\s*["']([^"']*)["']/gi)) {
+        // Vite preserves the studio's empty favicon, which makes no request.
+        if (
+          page === 'teacher.html' &&
+          attr === 'href' &&
+          ref === 'data:,' &&
+          /^<link\s[^>]*\brel=["']icon["']/i.test(tag)
+        )
+          continue
+        check(ref.startsWith('./') && files[ref.slice(2)], 'Missing or non-relative ' + page + ' resource')
+      }
+    }
   }
   return { files, metadata }
 }
@@ -108,7 +128,7 @@ function checkAssets(files) {
     known.add(key)
   }
   for (const key of Object.keys(files))
-    check(key === 'index.html' || chunk.test(key) || known.has(key), 'Unknown bundled asset: ' + key)
+    check(pages.includes(key) || chunk.test(key) || known.has(key), 'Unknown bundled asset: ' + key)
 }
 
 function run(mode, dir, sourceCommit, ...extra) {

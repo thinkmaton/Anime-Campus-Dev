@@ -19,6 +19,7 @@ const types = {
   '.ttf': 'font/ttf',
   '.ogg': 'audio/ogg',
   '.mp3': 'audio/mpeg',
+  '.m4a': 'audio/mp4',
 }
 const server = createServer((req, res) => {
   const path = new URL(req.url, 'http://localhost').pathname

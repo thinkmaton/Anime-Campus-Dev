@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN" data-start="blouse">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#eef6fa" />
+    <link rel="icon" type="image/svg+xml" href="./plane.svg" />
+    <title>教师建模工作室 · 纪中之夏</title>
+  </head>
+  <body>
+    <main id="studio">
+      <canvas id="portrait" aria-label="教师 T01 三维模型，可拖动旋转、滚轮或双指缩放"></canvas>
+      <div id="lettering">
+        <header>
+          <a href="./index.html" aria-label="返回校园" title="返回校园">
+            <svg width="38" height="38" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+              <circle cx="29" cy="14" r="10" fill="#FCB85B" />
+              <path fill="#2b668e" d="M3 19 41 9 22 36l-6-12 19-12-21 10z" />
+              <path fill="#60b5c9" d="m14 23 1 9 3-4-2-4 19-12z" />
+            </svg>
+            <div><b>纪中之夏</b><small>← 返回校园</small></div>
+          </a>
+        </header>
+        <section>
+          <div class="code">FACULTY &nbsp; / &nbsp; T01</div>
+          <h1>教师图鉴</h1>
+          <div class="meta"><span id="title">夏日合照</span></div>
+        </section>
+        <div id="versions">
+          <nav aria-label="服装与姿势">
+            <button data-look="blouse">白衫</button><button data-look="jacket">棒球衫</button
+            ><button data-look="red">卫衣</button>
+          </nav>
+          <nav id="quality" aria-label="模型精度">
+            <button data-mode="original">原版</button>
+            <button data-mode="game">游戏版</button>
+            <select aria-label="游戏版细节" id="tier">
+              <option value="auto">自动</option>
+              <option value="0">近景</option>
+              <option value="1">中景</option>
+              <option value="2">远景</option>
+              <option value="3">极远</option>
+            </select>
+          </nav>
+          <output id="polycount" aria-live="polite"></output>
+        </div>
+        <div class="tools">
+          <button id="spin" aria-pressed="false" title="自动旋转" aria-label="自动旋转">
+            <svg viewBox="0 0 24 24">
+              <path d="M9 17c-4.2-.5-7-2.5-7-5 0-2.85 4.5-5 10-5s10 2.15 10 5c0 2.4-3 4.4-7 5m-3-3 3 3-3 3" />
+            </svg>
+          </button>
+          <button id="backdrop" title="切换背景" aria-label="切换背景" aria-pressed="false">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="8" />
+              <path d="M12 4v16M12 8l3-3m-3 8 6-6m-6 11 8-8m-4 9 3-3" />
+            </svg>
+          </button>
+        </div>
+        <aside aria-label="观察角度">
+          <button data-angle="0">正面</button><button data-angle="-32">斜侧</button
+          ><button data-angle="-90">侧面</button><button data-angle="-180">背面</button>
+        </aside>
+        <footer>
+          <nav aria-label="景别">
+            <button data-pose="full">全身</button><button data-pose="half">半身</button
+            ><button data-pose="face">面部</button>
+          </nav>
+          <small>拖动旋转 &nbsp; / &nbsp; 滚轮或双指缩放</small>
+        </footer>
+      </div>
+      <p id="status" role="status">正在绘制人物…</p>
+    </main>
+    <script type="module" src="/src/teacher/main.ts"></script>
+  </body>
+</html>

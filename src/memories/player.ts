@@ -27,7 +27,7 @@ export function memories(
   const box = $('memoryWorld')
   // Classroom dialogue should stay intelligible on a phone speaker.
   const meetingAmbience = 0.035
-  const sound = soundtrack(audio.context)
+  const sound = soundtrack(audio.dialogue)
   let cue: ReturnType<typeof meetingCue> | undefined
   const track = () => cue?.speech ?? sound
   const motion = { x: 0, z: 0 }
@@ -43,7 +43,8 @@ export function memories(
     const control = $('singVolume')
     control.hidden = false
     audio.mix(cue ? meetingAmbience : sound.loaded ? 0.08 : index === 2 ? 1 : 0.55)
-    $('pickSong').hidden = !song() || sound.loaded
+    $('pickSong').hidden = !song()
+    $('pickSong').textContent = sound.loaded ? '换原声' : '选取原声'
     control.innerHTML = icon(prefs.muted ? 'mute' : 'audio')
     control.setAttribute(
       'aria-label',
@@ -162,7 +163,12 @@ export function memories(
       crouch(false)
     }
     try {
-      await Promise.all([cue ? cue.speech.init() : sound.init(song()), refresh()])
+      const initTrack = cue
+        ? cue.speech.init()
+        : sound.init(song()).catch(() => {
+            if (current === epoch && song()) notify('合唱原声暂不可用，可以选取本机音频')
+          })
+      await Promise.all([initTrack, refresh()])
       if (current !== epoch) return
       ready = true
     } catch (e) {

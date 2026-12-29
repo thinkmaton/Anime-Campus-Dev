@@ -1106,3 +1106,14 @@ p {
     bottom: max(8%, var(--safe-bottom));
   }
 }
+
+#studioLink {
+  display: block;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: #18667c;
+  padding: 10px;
+  margin-top: 6px;
+  text-underline-offset: 4px;
+}

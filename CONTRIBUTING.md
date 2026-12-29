@@ -76,6 +76,7 @@ git push -u origin fix/12-map-touch
 | UI、移动、画面 | 构建后运行 npm run test:browser。实看同一机位前后变化，可选附图 |
 | 手机方向或声音 | npm run test:mobile。安装 Playwright 对应 WebKit 后可运行 npm run test:mobile -- --webkit。区分真机和模拟，确认声源、静音和恢复 |
 | 楼体、道路与碰撞 | 按 README 安装 Blender，按建筑 ID 增量生成。检查门、楼梯、栏杆和碰撞。核对 GLB、碰撞数据与统计的变化 |
-| 回忆活动 | 若公开版包含该功能，更新缩略图后构建并运行 npm run test:memories。保留本机开发服务，再运行 npm run test:routes。测试使用公开配置与授权素材 |
+| 教师工作室 | 构建后运行 npm run test:studio，检查三套造型和原版、游戏版切换 |
+| 回忆活动 | 更新缩略图后构建并运行 npm run test:memories。保留本机开发服务，再运行 npm run test:routes。测试使用公开配置与授权素材 |
 | 角色和性能 | 按学生文档选择 bench:students、bench:motion、bench:views。在本地记录机位、设备、画质和测量时长，对照固定视角 |
 | 文档、资料 | 验证链接和命令。标明来源、年份和推测部分。未跑的测试在 PR 中说明 |

@@ -8,6 +8,10 @@ import { join } from 'node:path'
 
 const sha = '0123456789abcdef'.repeat(2) + '01234567'
 const entry = 'assets/index-12345678.js'
+const studio = 'assets/teacher-12345678.js'
+const song = 'assets/audio/class14-song.m4a'
+const teacher = 'assets/actors/teacher-library.glb'
+const studioHTML = `<link rel="icon" href="data:,"><link rel="modulepreload" href="./${entry}"><script type="module" src="./${studio}"></script>`
 
 function fixture(t) {
   const tmp = mkdtempSync(join(tmpdir(), 'campus-release-'))
@@ -18,6 +22,8 @@ function fixture(t) {
   cpSync('public', dir, { recursive: true })
   write('index.html', `<script type="module" src="./${entry}"></script>`)
   write(entry, 'console.log("test")')
+  write('teacher.html', studioHTML)
+  write(studio, 'console.log("studio")')
   function run(mode, commit = sha, reason) {
     const result = spawnSync(process.execPath, ['tools/release.mjs', mode, dir, commit], { encoding: 'utf8' })
     assert.equal(result.status, reason ? 1 : 0, result.stderr)
@@ -42,11 +48,44 @@ test('新构建可生成带完整版本、提交和 SHA-256 的站点清单', (t
   )
   assert.equal(m.files['version.json'], undefined)
   assert.equal(m.files['.nojekyll'], undefined)
+  for (const path of ['teacher.html', studio, teacher, song]) assert.ok(m.files[path], path)
   run('verify')
   run('verify', 'a'.repeat(40), /wrong commit/)
   run('prepare', sha, /Unexpected file/)
   writeFileSync(file('version.json'), JSON.stringify({ ...m, version: 'invalid' }))
   run('verify', sha, /Invalid release metadata/)
+})
+
+test('工作室必须包含相对路径的入口、预加载资源和模型', (t) => {
+  const { file, write, run } = fixture(t)
+  write('teacher.html', studioHTML.replace('data:,', './plane.svg'))
+  run('prepare')
+  unlinkSync(file('version.json'))
+  write('teacher.html', studioHTML.replace('./' + studio, '/' + studio))
+  run('prepare', sha, /relative JS entry in teacher.html/)
+  write('teacher.html', studioHTML.replace('./' + entry, './assets/missing.js'))
+  run('prepare', sha, /teacher.html resource/)
+  write('teacher.html', studioHTML.replace('data:,', 'data:text/plain,unexpected'))
+  run('prepare', sha, /teacher.html resource/)
+  write('teacher.html', studioHTML)
+  unlinkSync(file(studio))
+  run('prepare', sha, /teacher.html resource/)
+  write(studio, 'console.log("studio")')
+  unlinkSync(file(teacher))
+  run('prepare', sha, /Missing file: assets\/actors\/teacher-library/)
+})
+
+test('原声只接受已获授权的文件，即使修改版本清单也不能替换音轨', (t) => {
+  const { file, write, run } = fixture(t)
+  run('prepare')
+  const manifest = JSON.parse(readFileSync(file('version.json')))
+  const replacement = 'not approved'
+  write(song, replacement)
+  manifest.files[song] = createHash('sha256').update(replacement).digest('hex')
+  write('version.json', JSON.stringify(manifest))
+  run('verify', sha, /Unapproved classroom audio/)
+  unlinkSync(file('version.json'))
+  run('prepare', sha, /Unapproved classroom audio/)
 })
 
 test('校验器拒绝篡改、新增和缺失的产物', (t) => {
@@ -70,6 +109,10 @@ test('拒绝非发布文件、替换的音轨、链接以及引用缺失的入�
     'assets/entry.ts',
     'assets/file.js.map',
     'assets/audio/song.mp3',
+    'assets/audio/other.m4a',
+    'assets/audio/class14-song.mp4',
+    'assets/actors/other.glb',
+    'other.html',
   ]) {
     write(name, 'unexpected')
     run('prepare', sha, /Unexpected file/)

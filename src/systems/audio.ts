@@ -141,7 +141,6 @@ export function sounds() {
   return {
     start,
     toggle,
-    context: () => ctx,
     dialogue() {
       // Muted visitors may open the meeting before playing any other sound.
       if (!active) {

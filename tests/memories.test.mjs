@@ -30,7 +30,11 @@ test('哲生广场的公开参考逐项登记，不作为游戏素材发布', ()
 })
 test('静态目录只包含登记的声音，排除私人录像和参考原图', () => {
   const files = readdirSync('public', { recursive: true })
-  for (const f of files) assert.doesNotMatch(f, /\.(?:mp4|m4a|aac|mov|webm|wav|jpg|jpeg|heic|blend|dat)$/i)
+  assert.deepEqual(
+    files.filter((f) => /\.m4a$/i.test(f)).map((f) => f.replaceAll('\\', '/')),
+    ['assets/audio/class14-song.m4a']
+  )
+  for (const f of files) assert.doesNotMatch(f, /\.(?:mp4|aac|mov|webm|wav|jpg|jpeg|heic|blend|dat)$/i)
   assert.deepEqual(
     files
       .filter((f) => f.endsWith('.mp3'))

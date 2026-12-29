@@ -115,7 +115,14 @@ assert.equal(readdirSync(dir).filter((f) => f.endsWith('.glb')).length, models)
 assert.equal(Object.keys(metadata).length, models)
 for (const f of readdirSync('public', { recursive: true })) {
   if (!statSync('public/' + f).isFile()) continue
-  assert.match(f, /\.(?:webp|ttf|txt|glb|svg|json|mp3|ogg)$/)
+  if (f.replaceAll('\\', '/') === 'assets/audio/class14-song.m4a') {
+    assert.equal(
+      createHash('sha256')
+        .update(readFileSync('public/' + f))
+        .digest('hex'),
+      'a456a58544fb74108d7e983cb5a61abc3753900ee82950145e4c3def306d5e8d'
+    )
+  } else assert.match(f, /\.(?:webp|ttf|txt|glb|svg|json|mp3|ogg)$/)
   assert.ok(
     !hashes.has(
       createHash('sha256')
@@ -183,4 +190,18 @@ for (const level of teacher.listChildren()) {
   for (const name of ['Face', 'Eyes', 'Curls', 'Frame', 'jacket']) assert.ok(roles.has(name))
   assert.ok(!roles.has('red') && !roles.has('blouse'))
   assert.ok(triangles > 0 && triangles <= [25000, 8000, 2500, 800][level.getExtras().level])
+}
+
+const studio = (await io.read('public/assets/actors/teacher-library.glb')).getRoot()
+const poses = studio.listNodes().find((n) => n.getName() === 'T01_Library')
+assert.deepEqual(
+  poses.listChildren().map((n) => n.getExtras().level),
+  [0, 1, 2, 3]
+)
+assert.equal(studio.listTextures().length, 4)
+assert.ok(studio.listTextures().every((t) => t.getImage()?.length && !t.getURI()))
+for (const tier of poses.listChildren()) {
+  const roles = new Set()
+  tier.traverse((node) => roles.add(node.getExtras().role))
+  for (const role of ['blouse', 'jacket', 'red', 'Face', 'Eyes']) assert.ok(roles.has(role), role)
 }

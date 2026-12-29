@@ -1,7 +1,12 @@
 import { prefs } from '../ui/view'
+import { asset } from '../engine/assets'
+import type { DialogueBus } from './meetingVoice'
 
-/** Decode only a file explicitly selected in the browser. */
-export function soundtrack(shared: () => AudioContext | undefined) {
+/** One approved clip ships with the game. User-selected replacements stay in memory. */
+export function soundtrack(shared: () => DialogueBus) {
+  let pending: AbortController | undefined
+  let ownedContext = false
+  let bundled = false
   let context: AudioContext | undefined,
     source: AudioBufferSourceNode | undefined,
     volume: GainNode | undefined
@@ -29,7 +34,8 @@ export function soundtrack(shared: () => AudioContext | undefined) {
   }
   function mute() {
     if (context && !prefs.muted && context.state !== 'running') void context.resume().catch(() => {})
-    if (volume) volume.gain.value = prefs.muted ? 0 : prefs.volume * 0.01
+    if (volume)
+      volume.gain.value = (ownedContext ? (prefs.muted ? 0 : prefs.volume * 0.01) : 1) * (bundled ? 1.3 : 1)
   }
   // Animation time is continuous. Only the repeating local song wraps.
   function resume() {
@@ -47,25 +53,46 @@ export function soundtrack(shared: () => AudioContext | undefined) {
     running = true
   }
   async function init(song: boolean, file?: File) {
+    pending?.abort()
     stop()
     const token = ++version
     offset = 0
-    track = undefined
-    levels = new Float32Array()
-    duration = 0
-    if (!song || !file) return
+    // Keep a working track if a player selects an unreadable file.
+    if (!file) {
+      track = undefined
+      levels = new Float32Array()
+      duration = 0
+    }
+    if (!song) return
     if (!context) {
-      context = shared() ?? new AudioContext()
+      const bus = shared()
+      ownedContext = !bus
+      context = bus?.context ?? new AudioContext()
       volume = context.createGain()
-      volume.connect(context.destination)
+      volume.connect(bus?.output ?? context.destination)
     }
     void context.resume().catch(() => {})
-    if (file.size > 16 * 1024 * 1024) throw Error('请选用 16 MB 以内的本地文件')
-    const bytes = await file.arrayBuffer()
+    if (file && file.size > 16 * 1024 * 1024) throw Error('请选用 16 MB 以内的本地文件')
+    const request = new AbortController()
+    pending = request
+    const timeout = setTimeout(() => request.abort(), 12000)
+    let bytes: ArrayBuffer
+    try {
+      if (file) bytes = await file.arrayBuffer()
+      else {
+        const response = await fetch(asset('audio/class14-song.m4a'), { signal: request.signal })
+        if (!response.ok) throw Error('合唱原声加载失败')
+        bytes = await response.arrayBuffer()
+      }
+    } finally {
+      clearTimeout(timeout)
+      if (pending === request) pending = undefined
+    }
     if (token !== version) return
     const decoded = await context.decodeAudioData(bytes)
     if (token !== version) return
     if (decoded.duration > 120 || decoded.duration < 1) throw Error('请选用两分钟以内的原声')
+    bundled = !file
     track = decoded
     duration = decoded.duration
     const channel = decoded.getChannelData(0)
@@ -86,12 +113,14 @@ export function soundtrack(shared: () => AudioContext | undefined) {
     mute,
     cancel() {
       version++
+      pending?.abort()
+      pending = undefined
       stop()
       track = undefined
       levels = new Float32Array()
       offset = 0
       duration = 0
-      if (context && context !== shared()) void context.suspend().catch(() => {})
+      if (context && ownedContext) void context.suspend().catch(() => {})
     },
     get t() {
       return time()

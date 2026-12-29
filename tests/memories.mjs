@@ -13,7 +13,8 @@ const errors = [],
   report = { browser: browser.version(), errors }
 const base = '/Anime-Campus-Dev/'
 for (const f of readdirSync('dist', { recursive: true }))
-  assert.doesNotMatch(f, /\.m4a|\.mp4|\.aac|\.jpeg|\.jpg|references|\.local\//i)
+  if (f.replaceAll('\\', '/') !== 'assets/audio/class14-song.m4a')
+    assert.doesNotMatch(f, /\.m4a|\.mp4|\.aac|\.jpeg|\.jpg|references|\.local\//i)
 const servers = []
 try {
   for (const mobile of [false, true]) {
@@ -96,7 +97,7 @@ try {
         )
       }
       await page.setInputFiles('#loadSong', { name: 'fixture.wav', mimeType: 'audio/wav', buffer: wav })
-      await page.waitForFunction(() => window.campusQA.stats().memory.audio)
+      await page.waitForFunction(() => Math.abs(window.campusQA.stats().memory.duration - 2) < 0.1)
     }
     const open = async (i) => {
       await click('[data-scene="' + i + '"]')
@@ -126,9 +127,10 @@ try {
         assert.ok(await page.locator('#pickSong').isHidden())
       }
       if (!i) {
-        assert.equal(s.audio, false)
-        await loadTestClip()
-        assert.ok(Math.abs((await state()).duration - 2) < 0.1)
+        assert.equal(s.audio, true)
+        assert.ok(Math.abs(s.duration - 31.28) < 0.1)
+        assert.equal(requests.filter((url) => url.endsWith('/class14-song.m4a')).length, 1)
+        assert.ok(await page.locator('#pickSong').isVisible())
         await click('#singVolume')
         assert.equal(await page.locator('#singVolume').getAttribute('aria-label'), '开启原声')
         await click('#singVolume')
@@ -367,30 +369,54 @@ try {
       assert.equal(after.events.speaker, undefined)
       assert.equal(await page.locator('#meetingCue').count(), 0)
     }
-    // Different angles upload new permanent campus geometry. Measure repeat
-    // visits only after walking the full route in each of these neighbourhoods.
+    // The animated title camera can change which permanent campus meshes
+    // enter the frustum. Compare GPU counts from the same fixed gate pose.
+    const activities = ['song', 'meal', 'square', 'meeting']
+    const gate = async () => {
+      await page.evaluate(() => window.campusQA.visit(0, 20, 0, 0.14))
+      await settled()
+      await page.keyboard.press('r')
+      await page.waitForSelector('#prints')
+      return settled()
+    }
+    await click('#close')
+    assert.equal((await read()).mode, 'home')
+    await gate()
+    const revisit = async (i) => {
+      await open(i)
+      await click('#toAlbum')
+      const closed = await settled()
+      assert.ok(!closed.events.class14 && !closed.events.plaza)
+      return gate()
+    }
+    for (const i of activities.keys()) await revisit(i)
     const baseline = await settled()
     stats.warm = { geometries: baseline.geometries, textures: baseline.textures }
-    for (const [i, id] of ['song', 'meal', 'square', 'meeting'].entries()) {
-      await open(i)
-      if (mobile && id === 'meeting') await click('#walkTools [data-orient]')
-      await click('#toAlbum')
-      const after = await settled()
-      assert.ok(!after.events.class14 && !after.events.plaza)
+    for (const [i, id] of activities.entries()) {
+      const after = await revisit(i)
       for (const k of ['geometries', 'textures']) {
         const delta = after[k] - baseline[k]
         stats[id][k + 'Delta'] = delta
-        assert.ok(delta <= 0, 'unreleased ' + k + ' ' + delta + ' vs ' + baseline[k])
+        assert.ok(delta <= 0, id + ': unreleased ' + k + ' ' + delta + ' vs ' + baseline[k])
       }
     }
+    await click('#close')
+    await page.keyboard.press('Escape')
+    await click('#home')
+    await click('#memories')
     if (mobile) {
+      await open(3)
+      await click('#walkTools [data-orient]')
+      await click('#toAlbum')
       await page.setViewportSize({ width: 390, height: 844 })
       await shot('album-portrait')
       assert.ok(!requests.some((x) => x.includes('/__class14/')))
     }
     await open(0)
-    if (!mobile) {
+    if (mobile) {
       await loadTestClip()
+      assert.ok(Math.abs((await state()).duration - 2) < 0.1)
+    } else {
       // Cross a complete audio loop while idle. The world continues to move,
       // the player's position and direction must remain entirely under input control.
       const first = await state()
@@ -404,7 +430,7 @@ try {
       )
       const later = await state()
       for (const key of ['x', 'y', 'z', 'yaw', 'pitch', 'eye']) assert.equal(later[key], first[key])
-      assert.ok(later.audio && later.playing && later.level > 0)
+      assert.ok(later.audio && later.playing && Math.abs(later.duration - 31.28) < 0.1)
       report.loopSeconds = +later.time.toFixed(2)
     }
     await page.keyboard.press('Escape')
