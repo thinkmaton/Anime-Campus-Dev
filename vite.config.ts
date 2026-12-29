@@ -17,5 +17,11 @@ export default defineConfig({
     },
     watch: { ignored: ['**/.local/**', '**/references/**', '**/blender/**', '**/test-results/**'] },
   },
-  build: { rollupOptions: { output: { manualChunks: { three: ['three'] } } }, chunkSizeWarningLimit: 600 },
+  build: {
+    rollupOptions: {
+      input: { index: 'index.html', teacher: 'teacher.html' },
+      output: { manualChunks: { three: ['three'] } },
+    },
+    chunkSizeWarningLimit: 600,
+  },
 })

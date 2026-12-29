@@ -260,7 +260,7 @@ footer small {
       rgba(230, 245, 255, 0.22)
     ),
     linear-gradient(0deg, #d6ecf6 0%, rgba(224, 242, 250, 0.68) 34%, rgba(206, 233, 246, 0.37)),
-    url('../../public/assets/environments/summer.webp') 55% 40% / cover;
+    url('/assets/environments/summer.webp') 55% 40% / cover;
 }
 @media (min-width: 961px) and (min-height: 621px) {
   footer {

@@ -21,6 +21,7 @@ test-results/
 *.mov
 *.mp4
 *.m4a
+!public/assets/audio/class14-song.m4a
 *.aac
 *.wav
 *.heic

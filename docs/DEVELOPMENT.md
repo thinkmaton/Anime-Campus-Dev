@@ -13,8 +13,10 @@
 | 命令 | 用途 |
 | --- | --- |
 | npm run test:browser | 构建后测开发版子路径、键鼠与触控、进门、楼梯、导览和交互 |
+| npm run test:studio | 在生产子路径上检查三套教师造型、四档精度、转向、景别、背景和返回校园 |
+| npm run teacher:game | 从源曲面重新烘焙教师工作室的四档模型库，检查差异后再提交 |
 | npm run test:mobile | 构建后测横竖屏、摇杆、音频和班会人声。可先运行 npx playwright-core install webkit，再用 npm run test:mobile -- --webkit |
-| npm run test:memories | 构建后测四项回忆、进出、音频、暂停和资源释放。文件选取测试使用内存生成的合成波形 |
+| npm run test:memories | 构建后测四项回忆、进出、音频、暂停和资源释放。检查合唱原声加载和跨循环播放，另用生成的波形验证本机选取 |
 | npm run test:routes | 先启动开发服务器，在另一个终端实走双门与广场路线 |
 | npm run previews:memories | 在开发服务运行时从 WebGL 游戏画面提取四张缩略图。检查后再构建 |
 | npm run bench:students | 角色批次与细节级别 |
@@ -37,7 +39,11 @@ npm run validate
 
 普通学生共用模板、图集和姿态数据。只有再生成基础部件时需要从 [底模来源](../blender/students/sources.json) 取得相应的 CC0 文件，按登记的文件名放入 references/others/anime-bases，再运行 `npm run generate:students`。调整模板、索引、关节或 UV 后运行 `npm run generate:crowd` 和 `node tools/crowd-lod.mjs --check`。保留 data/students 中更新的部件和索引。
 
+## 教师建模工作室
+
+开发与生产共用 `teacher.html` 和 `src/teacher/`。打开 `/teacher.html` 可查看原版，`/teacher.html?quality=auto` 可直接比较游戏模型。首次请求游戏版才会读取 `assets/actors/teacher-library.glb`。它包含三套造型和各自的四档精度，校园首页不会下载此文件。班会继续独立加载棒球衫角色。
+
 ## 功能与资料边界
 
-- 14 班与广场和校园共用同一个场景。保留玩家的镜头控制。班会加载 `public/assets/actors/meeting.glb`，`src/teacher/game.ts` 按距离切换四档精度。`meetingTeacher.ts` 用音频响度驱动蔡老师的口型。领唱和普通学生分别建模，校服胸章由 `src/memories/crest.ts` 绘制。原声选择只在浏览器中处理，切勿加入自动上传或本机音轨接口。
+- 14 班与广场和校园共用同一个场景。保留玩家的镜头控制。班会加载 `public/assets/actors/meeting.glb`，`src/teacher/game.ts` 按距离切换四档精度。`meetingTeacher.ts` 用音频响度驱动蔡老师的口型。领唱和普通学生分别建模，校服胸章由 `src/memories/crest.ts` 绘制。仅「教室学唱歌」载入已登记的 class14-song.m4a，按响度驱动口型。切换场景时停止播放，手动选择的音频只在浏览器中处理。
 - 维护者的协作规则见 [AGENTS.md](../AGENTS.md)。只有在 Checks 中看到当前提交的 campus-verify 成功时，才可以把托管 CI 记为通过。没有托管检查时，在隔离环境运行基础检查。PR 只做检查。合并到 main 且通过检查后[自动发布](DEPLOYMENT.md)到正式游戏。

@@ -27,7 +27,9 @@
     "generate:crowd": "node tools/crowd-lod.mjs",
     "bench:views": "node tools/bench-student-views.mjs",
     "test:mobile": "node tests/mobile.mjs",
-    "previews:memories": "node tools/memory-previews.mjs"
+    "previews:memories": "node tools/memory-previews.mjs",
+    "teacher:game": "node tools/teacher-game.mjs",
+    "test:studio": "node tests/studio.mjs"
   },
   "dependencies": {
     "three": "0.180.0"

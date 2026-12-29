@@ -36,7 +36,7 @@ case "${1:-}" in
     # to be deployment-only. Never reset or force-push the publication branch.
     while IFS= read -r -d '' file; do
       case "$file" in
-        .nojekyll|assets/*|index.html|version.json|plane.svg|THIRD_PARTY.txt) ;;
+        .nojekyll|assets/*|index.html|teacher.html|version.json|plane.svg|THIRD_PARTY.txt) ;;
         *) echo 'Unexpected content in the publication repository.' >&2; exit 1 ;;
       esac
     done < <(git -C "$site" ls-files -z)

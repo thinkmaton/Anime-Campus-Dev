@@ -48,7 +48,10 @@ try {
         if (m.type() === 'error') errors.push(m.text().slice(0, 200))
       })
       page.on('pageerror', (e) => errors.push(e.message))
+      let songRequests = 0
       page.on('request', (r) => {
+        if (r.url().endsWith('/audio/class14-song.m4a')) songRequests++
+        if (r.url().endsWith('/actors/teacher-library.glb')) errors.push('Studio should not load in campus')
         if (r.url().includes('/__class14/')) errors.push('Unexpected private audio request')
       })
       page.on('response', (r) => {
@@ -59,12 +62,13 @@ try {
       await page.addInitScript(() => {
         const connect = AudioNode.prototype.connect
         AudioNode.prototype.connect = function (...args) {
-          // Only the two-phrase dialogue buffer loops for 10+ seconds.
-          // Probe it separately so birds or footsteps cannot pass this check.
+          // Probe the two looping sources separately from ambience and footsteps.
           if (this instanceof AudioBufferSourceNode && this.loop && this.buffer?.duration > 10) {
-            window.lineMeter = this.context.createAnalyser()
-            connect.call(this, window.lineMeter)
-            return connect.apply(window.lineMeter, args)
+            const meter = this.context.createAnalyser()
+            if (this.buffer.duration > 25) window.songMeter = meter
+            else window.lineMeter = meter
+            connect.call(this, meter)
+            return connect.apply(meter, args)
           }
           if (args[0] === this.context.destination && !window.meter) {
             window.meter = this.context.createAnalyser()
@@ -189,6 +193,28 @@ try {
         [...document.querySelectorAll('#prints img')].every((img) => img.naturalWidth)
       )
       await shot('album')
+      assert.equal(songRequests, 0)
+      await page.tap('[data-scene="0"]')
+      await page.waitForSelector('#walkTools')
+      assert.equal(songRequests, 1)
+      await checkButtons()
+      const song = (await get()).memory
+      assert.ok(song.audio && Math.abs(song.duration - 31.28) < 0.1)
+      const sampleSong = await page.waitForFunction(() => {
+        if (!window.songMeter) return false
+        const peak = window.peak(window.songMeter),
+          output = window.peak()
+        if (peak > 0.045 && output > 0.025) return { peak, output }
+      })
+      report.song = { duration: song.duration, ...(await sampleSong.jsonValue()) }
+      await shot('song')
+      await page.tap('#singVolume')
+      await page.waitForFunction(() => window.campusQA.stats().audio.muted && window.peak() === 0)
+      await page.tap('#singVolume')
+      await page.waitForFunction(() => !window.campusQA.stats().audio.muted && window.peak() > 0.025)
+      await page.tap('#toAlbum')
+      await page.waitForFunction(() => window.campusQA.stats().audio.mix === 1)
+      assert.equal((await get()).mode, 'album')
       // Verify the actual production path even without a voice pack.
       await page.evaluate(() =>
         Object.defineProperty(window, 'speechSynthesis', { value: undefined, configurable: true })

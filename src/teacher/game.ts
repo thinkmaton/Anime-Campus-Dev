@@ -2,7 +2,7 @@
 // original surfaces, simplifier, or any private reference images.
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-type Look = 'blouse' | 'jacket' | 'red'
+import type { Look } from './model'
 
 const looks: Look[] = ['blouse', 'jacket', 'red']
 const limits = [2.8, 7, 17]
