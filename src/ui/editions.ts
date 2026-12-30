@@ -1,4 +1,4 @@
-import { hasService, verifyCode } from '../online/access'
+import { hasService, pagesPaused, verifyCode } from '../online/access'
 import { leaveBeta } from '../online/client'
 import type { online } from '../online/panel'
 import { $, icon } from './view'
@@ -31,27 +31,35 @@ export function editions(network: ReturnType<typeof online>, notify: (s: string)
         ${compass}<span><b>单机版</b><small id="soloGuide">免登录，无联机功能</small></span>${chevron}
       </button>
       <button id="betaEdition" aria-label="内测版" aria-describedby="betaGuide" disabled>
-        ${friends}<span><b>内测版</b><small id="betaGuide">多人同游，需内测码</small></span>${chevron}
+        ${friends}<span><b>内测版</b><small id="betaGuide">${pagesPaused ? '联机暂未开放' : '多人同游，需内测码'}</small></span>${chevron}
       </button>
     </div>`
   const overlay = document.createElement('div')
   overlay.id = 'betaPrompt'
   overlay.hidden = true
-  overlay.innerHTML = `<form id="betaForm" role="dialog" aria-modal="true" aria-labelledby="betaTitle">
-    <header><h2 id="betaTitle">进入内测版</h2><button id="backEditions" type="button" aria-label="返回版本选择">${icon('close')}</button></header>
-    <div class="betaSteps"><b>1　验证内测码</b>${chevron}<span>2　选择登录方式</span></div>
+  const content = pagesPaused
+    ? `<p>联机功能正在准备中，暂未开放，敬请期待。</p>
+       <button id="insteadSolo" class="sun" type="button">进入单机版 ${chevron}</button>`
+    : `<div class="betaSteps"><b>1　验证内测码</b>${chevron}<span>2　选择登录方式</span></div>
     <p>验证后可用游客或校友身份加入。一起逛校园、重温回忆，校友还可以向宿舍音响投稿。</p>
     <label for="betaCode">内测码</label>
     <input id="betaCode" type="password" maxlength="512" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="请输入内测码，区分大小写" aria-describedby="betaStatus" required>
     <output id="betaStatus" role="status"></output>
     <button id="verifyBeta" class="sun">验证并继续 ${chevron}</button>
-    <button id="insteadSolo" type="button">没有内测码？进入单机版</button>
+    <button id="insteadSolo" type="button">没有内测码？进入单机版</button>`
+  overlay.innerHTML = `<form id="betaForm" role="dialog" aria-modal="true" aria-labelledby="betaTitle">
+    <header><h2 id="betaTitle">${pagesPaused ? '内测版' : '进入内测版'}</h2><button id="backEditions" type="button" aria-label="返回版本选择">${icon('close')}</button></header>
+    ${content}
   </form>`
   $('stage').append(overlay)
-  const form = $('betaForm') as HTMLFormElement,
-    code = $('betaCode') as HTMLInputElement,
-    verify = $('verifyBeta') as HTMLButtonElement,
-    status = $('betaStatus')
+  const form = $('betaForm') as HTMLFormElement
+  const login = pagesPaused
+    ? undefined
+    : {
+        code: $('betaCode') as HTMLInputElement,
+        verify: $('verifyBeta') as HTMLButtonElement,
+        status: $('betaStatus'),
+      }
   let selected: Edition | undefined
   let attempt: AbortController | undefined
   function hidePrompt() {
@@ -59,6 +67,8 @@ export function editions(network: ReturnType<typeof online>, notify: (s: string)
     attempt = undefined
     overlay.hidden = true
     $('ui').inert = false
+    if (!login) return
+    const { code, verify, status } = login
     form.reset()
     status.textContent = ''
     verify.disabled = code.disabled = false
@@ -92,6 +102,8 @@ export function editions(network: ReturnType<typeof online>, notify: (s: string)
   $('betaEdition').onclick = () => {
     overlay.hidden = false
     $('ui').inert = true
+    if (!login) return $('insteadSolo').focus()
+    const { code, verify, status } = login
     if (!hasService) {
       code.disabled = verify.disabled = true
       status.textContent = '当前游戏地址未连接内测服务，请使用内测地址或选择单机版。'
@@ -108,7 +120,8 @@ export function editions(network: ReturnType<typeof online>, notify: (s: string)
   }
   form.onsubmit = async (event) => {
     event.preventDefault()
-    if (!hasService || attempt || overlay.hidden) return
+    if (!login || !hasService || attempt || overlay.hidden) return
+    const { code, verify, status } = login
     const ticket = new AbortController()
     attempt = ticket
     code.disabled = verify.disabled = true
