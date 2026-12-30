@@ -17,9 +17,28 @@ type Info = {
   boxes: Box[]
   ramps: Ramp[]
   doors: { x: number; y: number; z: number; w: number; h: number; name: string }[]
-  signs: { x: number; y: number; z: number; w: number; h: number; text: string; bg: string; fg: string }[]
+  signs: {
+    x: number
+    y: number
+    z: number
+    w: number
+    h: number
+    text: string
+    bg: string
+    fg: string
+    vertical?: boolean
+    yaw?: number
+  }[]
 }
-export type Door = { x: number; z: number; name: string; open: boolean; hinge?: T.Group; toggle: () => void }
+export type Door = {
+  x: number
+  y: number
+  z: number
+  name: string
+  open: boolean
+  hinge?: T.Group
+  toggle: () => void
+}
 export function buildingDistance(b: (typeof config)[number], x: number, z: number) {
   const flipped = b.rotation % 180 !== 0
   return Math.hypot(
@@ -85,6 +104,7 @@ export async function campus(scene: T.Scene, sky: T.Texture, onProgress: () => v
         const door: Door = {
           name: d.name,
           x: position.x,
+          y: zone.position.y + d.y,
           z: position.z,
           open: false,
           toggle() {
@@ -111,7 +131,19 @@ export async function campus(scene: T.Scene, sky: T.Texture, onProgress: () => v
       const plaques = new T.Group()
       plaques.visible = false
       for (const sign of meta.signs) {
-        const texture = canvasMap(1024, 180, (ctx) => {
+        const texture = canvasMap(sign.vertical ? 192 : 1024, sign.vertical ? 1024 : 180, (ctx) => {
+          if (sign.vertical) {
+            ctx.font = 'bold 158px "Kaiti SC", STKaiti, serif'
+            ctx.textBaseline = 'middle'
+            ctx.textAlign = 'center'
+            ctx.fillStyle = sign.fg
+            ctx.shadowColor = '#522b24'
+            ctx.shadowOffsetX = 5
+            ctx.shadowOffsetY = 8
+            const letters = Array.from(sign.text)
+            letters.forEach((letter, i) => ctx.fillText(letter, 96, ((i + 0.5) * 1024) / letters.length))
+            return
+          }
           if (b.kind !== 'arts') {
             ctx.fillStyle = sign.bg
             ctx.fillRect(0, 0, 1024, 180)
@@ -139,19 +171,20 @@ export async function campus(scene: T.Scene, sky: T.Texture, onProgress: () => v
         })
         const p = new T.Mesh(
           new T.PlaneGeometry(sign.w, sign.h),
-          new T.MeshBasicMaterial({ map: texture, alphaTest: b.kind === 'arts' ? 0.34 : 0 })
+          new T.MeshBasicMaterial({ map: texture, alphaTest: b.kind === 'arts' || sign.vertical ? 0.34 : 0 })
         )
         p.position.set(sign.x, sign.y, sign.z)
+        p.rotation.y = sign.yaw ?? 0
         plaques.add(p)
       }
       const interior =
-        b.kind === 'canteen'
+        b.id === 'canteen'
           ? dining(b.width, b.length, b.windows.bays)
           : b.kind === 'reading'
             ? new T.Group()
             : b.academy
               ? campusRooms(b)
-              : b.open
+              : b.open && b.kind === 'teaching'
                 ? classroom(b.width, b.length, b.windows.bays)
                 : null
       function furnish(props: ReturnType<typeof quietCorner>, offset: number[]) {

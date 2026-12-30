@@ -1,0 +1,352 @@
+#intro.choosing {
+  background:
+    linear-gradient(0deg, #0d33587d, transparent 48%),
+    radial-gradient(ellipse 62% 53% at 9% 79%, #1036579c, transparent);
+}
+#intro.choosing .swoosh {
+  width: min(87%, 52cqh);
+}
+#editionPicker {
+  margin-top: clamp(16px, 3.1cqh, 36px);
+}
+.editionTitle {
+  font-size: clamp(14px, 1.14cqw, 17px);
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-shadow: 0 1px 5px #14304499;
+}
+.editionTitle::after {
+  content: '';
+  height: 1px;
+  width: 88px;
+  background: linear-gradient(90deg, #fff9, transparent);
+}
+.editionChoices {
+  display: flex;
+  gap: 15px;
+  margin-top: 12px;
+}
+.editionChoices button {
+  width: clamp(247px, 21.6cqw, 352px);
+  height: clamp(86px, 12.8cqh, 114px);
+  color: var(--navy);
+  text-align: left;
+  padding: 0 17px;
+  justify-content: flex-start;
+  gap: 13px;
+  border-radius: 21px;
+  border: 1px solid #fffd;
+  background: linear-gradient(108deg, #fff8d8, #ffdf80);
+  box-shadow:
+    0 3px #eaa93e,
+    0 10px 22px #0d355c44;
+}
+.editionChoices #betaEdition {
+  background: linear-gradient(108deg, #f3fff7, #abe8e3);
+  box-shadow:
+    0 3px #469fa6,
+    0 10px 22px #0d355c44;
+}
+.editionChoices button:not(:disabled):hover {
+  transform: translateY(-4px);
+  filter: brightness(1.06);
+}
+.editionChoices button:active {
+  transform: translateY(1px);
+}
+.editionChoices button > svg:first-child {
+  width: 26%;
+  height: auto;
+}
+.editionChoices .editionArrow {
+  margin-left: auto;
+  width: 18px;
+}
+.editionChoices b {
+  font-size: clamp(21px, 1.76cqw, 28px);
+  letter-spacing: 0.08em;
+}
+.editionChoices small {
+  margin: 3px 0 0;
+  font-size: clamp(13px, 1.04cqw, 16px);
+  font-weight: 500;
+  color: #26475a;
+}
+#changeEdition {
+  font: 600 13px/1.3 system-ui;
+  padding: 9px 13px;
+  letter-spacing: 0.02em;
+  background: #0b334fa6;
+}
+#betaPrompt {
+  position: absolute;
+  inset: 0;
+  z-index: 31;
+  display: grid;
+  place-items: center;
+  background: #0d2e487a;
+  backdrop-filter: blur(9px);
+  color: var(--navy);
+}
+#betaForm {
+  width: min(440px, 92cqw);
+  max-height: 93cqh;
+  overflow: auto;
+  touch-action: pan-y;
+  background: #fffcef;
+  border-radius: 24px;
+  padding: 24px;
+  box-shadow: 0 14px 64px #102b4d50;
+}
+#betaForm header {
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+#betaTitle {
+  font-size: 23px;
+  box-shadow: inset 0 -7px var(--gold);
+}
+#backEditions {
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  background: #e4efee;
+}
+.betaSteps {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: #637587;
+}
+.betaSteps b {
+  border-radius: 30px;
+  padding: 6px 12px;
+  background: #d9efea;
+  color: #176565;
+}
+#betaForm p {
+  line-height: 1.6;
+  margin: 12px 0 17px;
+}
+#betaForm label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+#betaCode {
+  height: auto;
+  color: var(--navy);
+  font-size: 16px;
+  width: 100%;
+  margin-top: 6px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid #a9c2c4;
+  user-select: text;
+  cursor: text;
+}
+#betaCode:focus {
+  outline: 2px solid #2a8c91;
+}
+#betaCode[aria-invalid] {
+  outline-color: #b55c38;
+}
+#betaStatus:not(:empty) {
+  display: block;
+  color: #9b461d;
+  font-size: 14px;
+  margin-top: 9px;
+}
+#verifyBeta {
+  width: 100%;
+  margin: 18px 0 12px;
+  height: 45px;
+  border-radius: 13px;
+  font-size: 16px;
+  letter-spacing: 0.04em;
+}
+#insteadSolo {
+  display: flex;
+  width: 100%;
+  color: #226c74;
+  font-size: 14px;
+  padding: 7px;
+}
+#camera {
+  width: auto;
+  gap: 7px;
+  padding: 0 14px;
+  background: #12385086;
+}
+#camera small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: #fff;
+  font-size: 12px;
+}
+#camera kbd {
+  color: #ffed9d;
+  font-size: 12px;
+  padding: 3px 5px;
+}
+@media (pointer: coarse) {
+  #camera kbd {
+    display: none;
+  }
+}
+@container game (max-width: 900px) {
+  .brand:has(#changeEdition:not([hidden])) span {
+    display: none;
+  }
+}
+@container game (max-width: 720px) or (max-height:540px) {
+  #editionPicker {
+    margin-top: 11px;
+  }
+  .editionTitle {
+    font-size: 12px;
+  }
+  .editionChoices {
+    margin-top: 7px;
+    gap: 11px;
+  }
+  .editionChoices button {
+    width: min(41cqw, 238px);
+    height: clamp(63px, 18cqh, 83px);
+    padding: 0 11px;
+    gap: 9px;
+    border-radius: 16px;
+  }
+  .editionChoices button > svg:first-child {
+    width: 23%;
+  }
+  .editionChoices b {
+    font-size: 18px;
+  }
+  .editionChoices small {
+    font-size: 12px;
+    margin: 0;
+  }
+  #changeEdition {
+    font-size: 12px;
+    padding: 8px;
+  }
+}
+@container game (max-width:620px) {
+  #camera {
+    width: 39px;
+    padding: 0;
+  }
+  #camera small {
+    position: absolute;
+    top: calc(100% + 3px);
+    font-size: 10px;
+    background: #123850ab;
+    padding: 2px 5px;
+    border-radius: 8px;
+  }
+  #camera kbd {
+    padding: 1px 3px;
+  }
+}
+@container game (max-width:540px) {
+  .brand:has(#changeEdition:not([hidden])) {
+    top: calc(var(--top) + 49px);
+  }
+  .brand:has(#changeEdition:not([hidden])) svg {
+    display: none;
+  }
+  .editionChoices {
+    flex-direction: column;
+  }
+  .editionChoices button {
+    width: min(85cqw, 352px);
+    height: clamp(66px, 11cqh, 85px);
+    gap: 16px;
+    padding-inline: 18px;
+  }
+  .editionChoices button > svg:first-child {
+    width: 47px;
+  }
+  .editionChoices b {
+    font-size: 19px;
+  }
+  .editionChoices small {
+    font-size: 13px;
+  }
+  #intro .actions {
+    flex-wrap: wrap;
+    width: 88cqw;
+    gap: 9px;
+  }
+  #intro .actions #play {
+    width: 100%;
+  }
+  #intro .actions #memories {
+    margin-right: 0;
+    height: 44px;
+  }
+  #intro .actions .glass {
+    padding: 0 5px;
+    font-size: 13px;
+    flex: auto;
+  }
+  #intro .swoosh {
+    width: 80%;
+  }
+  #betaTitle {
+    font-size: 20px;
+  }
+  #betaForm {
+    padding: 17px;
+  }
+}
+@container game (max-height:470px) {
+  #betaForm {
+    width: min(500px, 94cqw);
+    padding: 12px 18px;
+  }
+  #betaForm header {
+    margin-bottom: 4px;
+  }
+  #betaTitle {
+    font-size: 20px;
+  }
+  #betaForm p {
+    font-size: 13px;
+    margin: 7px 0;
+  }
+  #verifyBeta {
+    margin: 11px 0 6px;
+    height: 38px;
+  }
+  #betaCode {
+    padding: 9px;
+  }
+  #betaForm label {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .editionChoices button:enabled,
+  #homeActions:not([hidden]) {
+    animation: campus-enter 280ms ease-out;
+  }
+  @keyframes campus-enter {
+    from {
+      opacity: 0.3;
+      translate: 0 7px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+}

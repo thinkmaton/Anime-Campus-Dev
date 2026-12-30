@@ -116,7 +116,10 @@ try {
         assert.deepEqual(bad, [])
       }
       await page.goto(url, { waitUntil: 'domcontentloaded' })
-      await page.waitForSelector('#play:enabled')
+      await page.waitForSelector('#soloEdition:enabled')
+      await checkButtons()
+      await shot('editions')
+      await page.tap('#soloEdition')
       assert.equal((await get()).audio.active, false)
       await checkButtons()
       report.initial = (await get()).view
@@ -254,7 +257,8 @@ try {
       await page.tap('#singVolume')
       await page.waitForFunction(() => window.campusQA.stats().audio.muted && window.peak() === 0)
       await page.reload({ waitUntil: 'domcontentloaded' })
-      await page.waitForSelector('#play:enabled')
+      await page.waitForSelector('#soloEdition:enabled')
+      await page.tap('#soloEdition')
       assert.ok((await get()).view.aspect < 1, '刷新后应保持手动选择的竖屏')
       await page.tap('#play')
       assert.equal((await get()).audio.muted, true)
@@ -292,7 +296,8 @@ try {
           }
         })
         await page.reload({ waitUntil: 'domcontentloaded' })
-        await page.waitForSelector('#play:enabled')
+        await page.waitForSelector('#soloEdition:enabled')
+        await page.tap('#soloEdition')
         await checkButtons()
         await shot('small')
         await page.tap('#memories')

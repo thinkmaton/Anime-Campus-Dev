@@ -43,3 +43,34 @@ test('饭堂餐桌及两侧墙体阻止穿行，前排互动座位可从过道�
     assert.ok(side * p.x < data.length / 2 && side * p.x > data.length / 2 - 0.8)
   }
 })
+
+test('第三餐厅东门的六级台阶可双向通行，侧栏和取餐台阻挡穿行', () => {
+  const b = read('data/buildings.json').find((b) => b.id === 'canteen3')
+  const { boxes, ramps } = read('public/assets/models/canteen3.json')
+  const p = new Player(boxes, ramps, [-30, 30, -30, 30])
+  const { x, doorX, steps, rise } = b.entrance
+  const top = steps * rise
+  const stair = ramps[0]
+  assert.equal(b.rotation, 90)
+  assert.equal(steps, 6)
+  p.teleport(x, stair.z + 2)
+  walk(p, 0, -4, 1.4)
+  assert.ok(p.grounded && Math.abs(p.y - top) < 0.001 && p.z < b.width / 2)
+  // The left-hand leaf opens onto the landing. The doors on the return stay closed.
+  const turn = p.z
+  walk(p, 3, 0, 1)
+  assert.ok(p.x > -11.4 && p.x < -11)
+  walk(p, doorX - p.x, 0, 1)
+  assert.ok(Math.abs(p.x - doorX) < 0.01)
+  walk(p, 0, -4, 4)
+  assert.ok(p.z < -5 && p.z > -5.5 && Math.abs(p.y - top) < 0.001)
+  walk(p, 0, (turn - p.z) / 2, 2)
+  walk(p, x - doorX, 0, 1)
+  walk(p, 0, 5, 2)
+  assert.ok(p.y === 0 && p.z > stair.z + stair.d / 2)
+  for (const side of [-1, 1]) {
+    p.teleport(stair.x + side * 3.5, stair.z)
+    walk(p, -side * 4, 0, 2)
+    assert.ok(p.y === 0 && side * (p.x - stair.x) > stair.w / 2)
+  }
+})

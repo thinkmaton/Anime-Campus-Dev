@@ -40,6 +40,35 @@ def condenser(a, x, y, z):
             a.box(x+s*.31,y-.34,z+.187,.06,.074,.481,'#705447')
 
 
+def front_trim(a, recess, f):
+    """The signed entrance is recessed under a pale lintel. Keep the
+    pre-existing open double door and the full width of the stone stair."""
+    a.box(0,3.464,recess+.144,2.84,.547,.109,ENAMEL)
+    a.sign(0,3.464,recess+.212,2.742,.477,'学生饭堂 1','#1d4160','#fff2bf')
+    a.box(0,a.floor-.224,f+.127,a.width+.12,.132,.284,ENAMEL,shade=(.63,1.))
+    # Slim green cap and flat coping above the second-storey white casements.
+    y = a.floor*a.n+.288
+    a.box(0,y,f+.077,a.width,.389,.169,'#39775e',shade=(.63,.98))
+    a.box(0,y+.217,f+.115,a.width+.071,.061,.238,IVORY)
+    if a.lod:
+        return
+    for i in range(-5, 6):
+        x=i*a.bay
+        a.box(x, a.floor-.243, f-1.119, 1.173, .097, .193, '#cbc9b8')
+        a.box(x, a.floor-.303, f-1.119, 1.072, .042, .108, '#fff8da')
+    for i in range(1, a.bays):
+        x=(i-a.bays*.5)*a.bay
+        # Two condensers share one downpipe. A small return joins each unit.
+        a.box(x-.483,6.20,f+.086,.049,2.23,.054,'#ddd8c6')
+        for h in (5.79,6.604):
+            a.box(x-.438,h,f+.086,.121,.048,.05,'#ddd8c6')
+    # The raised landing and wide stair have narrow light-grey stone joints.
+    for k in range(-21,22):
+        for i in range(3):
+            a.box(k*1.24,SILL*(3-i)/3+.002,f+(i+.5)*.43,.013,.004,.40,
+                  '#928c80',omit='left right front back base')
+
+
 def front_bay(a, x, z, entrance):
     bay = a.bay
     lower, upper = SILL + .815, a.floor-.517
@@ -122,10 +151,10 @@ def envelope(a):
             pw=min(a.bay-.97,a.b['windows']['width']*1.19)
             ph=min(h*.51,a.b['windows']['height']*1.12)
             pane(a,x,y,f+.035,pw,ph,'#77a6b6',True)
-            for k in range(6):
-                pane(a,x+(k-2.5)*pw/5,y,f+.041,.058,ph+.06,ENAMEL)
-            for off in [-.5,.15,.5]:
-                pane(a,x,y+ph*off,f+.046,pw+.073,.059,ENAMEL)
+            for k in range(7):
+                pane(a,x+(k-3)*pw/6,y,f+.047,.075,ph+.06,ENAMEL)
+            for off in [-.5,-.03,.239,.5]:
+                pane(a,x,y+ph*off,f+.056,pw+.073,.078,ENAMEL)
         if j<a.bays-1:
             for y in (5.98,6.79):
                 condenser(a,x+a.bay/2,y,f)
@@ -136,6 +165,7 @@ def envelope(a):
         a.block(x,(h+SILL)/2,f-.392,.455,h-SILL,.5)
     for k in range(1,4):
         a.box(0,SILL+k*.008,f-1.25+k*.136,w,.01,.013,'#a88968')
+    front_trim(a, front, f)
     a.box(0,h+.073,f+.025,w+.14,.073,.114,'#bd9d77')
     # Exterior letters are a single transparent decal in Three. The remote LOD
     # keeps a simple fallback plaque beyond first-floor detail range.
@@ -199,38 +229,38 @@ def buffet(a):
                       '#ec7338' if k%2 else '#fd964d')
 
 
-def table(a,x,z,index):
+def table(a,x,z,index,sill=SILL):
     """Six fixed seats, folded steel brackets and shared tabletop."""
     m=a.interior
     w=2.58
-    m.box(x,SILL+.755,z,w,.073,.798,TOP,shade=(.6,1.))
-    m.box(x,SILL+.704,z,w-.045,.043,.753,'#a89c84')
+    m.box(x,sill+.755,z,w,.073,.798,TOP,shade=(.6,1.))
+    m.box(x,sill+.704,z,w-.045,.043,.753,'#a89c84')
     shades=('#e67042','#efd086','#d45345','#ffca53')
     for side in (-1,1):
-        m.box(x,SILL+.194,z+.27*side,w-.139,.089,.088,METAL)
+        m.box(x,sill+.194,z+.27*side,w-.139,.089,.088,METAL)
         for k in (-1,0,1):
             cx=x+.826*k
             cz=z+.705*side
             c=shades[(index+k*3+(side+1))%4]
-            m.box(cx,SILL+.384,cz,.423,.099,.414,c,shade=(.73,1.))
+            m.box(cx,sill+.384,cz,.423,.099,.414,c,shade=(.73,1.))
             # One curved-width shell and a tilt that catches the skylight.
             dx=.201
             a0,a1=cz+side*.182,cz+side*.279
-            p=[(cx-dx,SILL+.41,a0),(cx+dx,SILL+.41,a0),
-               (cx+.179,SILL+.857,a1),(cx-.179,SILL+.857,a1)]
+            p=[(cx-dx,sill+.41,a0),(cx+dx,sill+.41,a0),
+               (cx+.179,sill+.857,a1),(cx-.179,sill+.857,a1)]
             q=[(i,j,k+.036*side) for i,j,k in p]
             m.shape(p+q,[(0,1,2,3),(7,6,5,4),(0,4,5,1),(2,6,7,3),(1,5,6,2),(3,7,4,0)],
                     c,[.8,.8,1.,1.,.74,.74,1.,1.])
-            m.beam((cx,SILL+.203,z+.27*side),(cx,SILL+.32,cz),.052,.054,METAL)
-            m.box(cx,SILL+.344,cz,.16,.066,.18,METAL)
+            m.beam((cx,sill+.203,z+.27*side),(cx,sill+.32,cz),.052,.054,METAL)
+            m.box(cx,sill+.344,cz,.16,.066,.18,METAL)
         for k in (-1,1):
             cx=x+.927*k
-            m.box(cx,SILL+.345,z,.082,.665,.084,METAL) if side==1 else None
-            m.box(cx,SILL+.189,z+.37*side,.062,.367,.062,METAL)
-            m.box(cx,SILL+.042,z+.37*side,.154,.084,.157,'#87483e')
-    a.block(x,SILL+.427,z,w,.855,2.10)
+            m.box(cx,sill+.345,z,.082,.665,.084,METAL) if side==1 else None
+            m.box(cx,sill+.189,z+.37*side,.062,.367,.062,METAL)
+            m.box(cx,sill+.042,z+.37*side,.154,.084,.157,'#87483e')
+    a.block(x,sill+.427,z,w,.855,2.10)
     if abs(x)<4:
-        a.meta['seats'].append(dict(x=x-(.826 if x>0 else -.826),y=SILL+.433,z=z+.705,yaw=0.))
+        a.meta['seats'].append(dict(x=x-(.826 if x>0 else -.826),y=sill+.433,z=z+.705,yaw=0.))
 
 
 def fittings(a):

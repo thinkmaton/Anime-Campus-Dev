@@ -2,7 +2,7 @@
 
 ## 目录与运行
 
-`src/main.ts` 管理加载、漫游、地图和回忆的切换。浏览器只需要同源静态资产，运行时读取 public 下的资源，发布路径以 Vite 的相对基址为准。开发服务器只监听本机。用 `npm run dev` 启动游戏，打开 `/atelier.html?quality=game` 可单独检查原创学生模型。
+`src/main.ts` 管理加载、漫游、地图和回忆的切换。离线漫游只需要同源静态资产，运行时读取 public 下的资源，发布路径以 Vite 的相对基址为准。开发服务器只监听本机。账号与宿舍音响使用独立的[校友服务](ONLINE.md)。用 `npm run dev` 启动游戏，打开 `/atelier.html?quality=game` 可单独检查原创学生模型。
 
 校园参数用米表示。Three.js 以 Y 为上轴，+X 东、−Z 北。通过 data 中的 JSON 配置调整楼体和路线。公开资料与游戏估计分开记录，见 [校园分析](CAMPUS_ANALYSIS.md)。原项目的私人参考资料不在这里，开发和测试也不应依赖它们。
 
@@ -17,8 +17,21 @@
 | npm run teacher:game | 从源曲面重新烘焙教师工作室的四档模型库，检查差异后再提交 |
 | npm run test:mobile | 构建后测横竖屏、摇杆、音频和班会人声。可先运行 npx playwright-core install webkit，再用 npm run test:mobile -- --webkit |
 | npm run test:memories | 构建后测四项回忆、进出、音频、暂停和资源释放。检查合唱原声加载和跨循环播放，另用生成的波形验证本机选取 |
+| npm run test:dev-online | 在独立的本机环境中验证前端只连本次 API、后端版本、两名校友互见与管理员登录。需要 Chrome 和空闲的 5195 端口 |
+| node tests/editions.mjs | 真实浏览器对接临时服务，检查首屏、错码重试、切换版本、令牌失效及单机版无 API 请求 |
+| node tests/waterfowl.mjs | 构建后在状元桥检查两只水鸟的游走、连续投喂与谷粒消失，覆盖键盘和触屏模拟 |
+| node tests/online.mjs | 用内存数据库、虚构账号和合成波形检查宿舍碰撞、投稿、审核、跨浏览器收听和手机模拟 |
+| node tests/multiplayer.mjs | 用独立的桌面和触屏模拟窗口检查同场互见、动作、重连、人数、切换回忆与离场 |
+| node tests/memory-presence.mjs | 两个独立游客会话从相册进入五段回忆，广场再加入第三名游客，检查入口避让、角色与小地图位置、转向、蹲下、复位、离场和游客校服预览 |
+| node tests/interaction.mjs | 构建后验证游客校服保存、宿舍物件开关、门扇碰撞、用水、拾球和投篮。分别使用桌面和触控模拟 |
 | npm run test:routes | 先启动开发服务器，在另一个终端实走双门与广场路线 |
-| npm run previews:memories | 在开发服务运行时从 WebGL 游戏画面提取四张缩略图。检查后再构建 |
+| node tests/campus-landmarks.mjs | 在本机开发页从地图走通书香园、两组教学楼庭院、图书馆与庆龄堂，检查北区湖畔、水榭步道与座椅 |
+| node tests/campus-third-dining.mjs | 在本机开发页从高三理科楼中庭西侧走到第三餐厅，检查地图落点、东西向台阶、转角门廊左侧入口、就座与视角切换，再原路返回 |
+| node tools/visits.mjs scholars gym-interior library | 用游戏视角生成指定室内直达缩略图。无参数时重建全部室内直达缩略图 |
+| node tests/player-view.mjs | 本机开发页测试坐姿与视角的两种切换顺序、坐下环顾、起身、水榭临湖座位及庆龄堂看台下楼，使用桌面和触屏模拟 |
+| node tests/player-identity.mjs | 本机开发页测试名牌、头像裁剪与本机保存、损坏文件、重选和重置，检查横竖屏和回忆布局 |
+| node tests/campus-dorm.mjs | 从地图入口走到三楼，测试折返梯、开关门、阳台洗漱区、两个隔间、返回外廊及室内直达。使用本机开发页，验证单机音响提示且不访问共享曲库 |
+| npm run previews:memories | 在开发服务运行时从 WebGL 游戏画面提取五张缩略图。可加 `-- --square --dorm` 只更新广场和寝室，检查后再构建 |
 | npm run bench:students | 角色批次与细节级别 |
 | npm run bench:motion | 角色动作、夹菜和接触点 |
 | npm run bench:views | 24 个视角各测两档画质 |
@@ -38,6 +51,14 @@ npm run validate
 重复运行应跳过未改变的资源。大批量生成按顺序执行，勿同时开多个 Blender 进程。GLB、碰撞 JSON、配置和 [模型统计](models.json) 一起审阅。本地 .blend 和中间文件不提交。改动模型要实看相同机位的效果，检查表面闪烁、入口、比例与碰撞。
 
 普通学生共用模板、图集和姿态数据。只有再生成基础部件时需要从 [底模来源](../blender/students/sources.json) 取得相应的 CC0 文件，按登记的文件名放入 references/others/anime-bases，再运行 `npm run generate:students`。调整模板、索引、关节或 UV 后运行 `npm run generate:crowd` 和 `node tools/crowd-lod.mjs --check`。保留 data/students 中更新的部件和索引。
+
+宿舍楼体与折返梯见 `blender/scripts/dormitory.py`，第三层室内由 `src/memories/dorm.ts` 和 `dormBalcony.ts` 在靠近楼体时加载。修改楼高后需同步核对 `data/dorm.json` 与室内落点。高三门厅、上层走廊和折返梯见 `blender/scripts/senior.py`、`academy.py`。本次三栋可依次运行 `npm run generate -- dorm`、`npm run generate -- senior3`、`npm run generate -- humanities`。
+
+第三餐厅由 `blender/scripts/third_dining.py` 建模，运行 `npm run generate -- canteen3` 可单独更新。`entrance.x` 为台阶中线，`entrance.doorX` 为转角门廊的入口中线，均为建筑局部坐标。
+
+小球馆西侧的攀岩墙由 `data/props.json` 和 `src/world/climbingWall.ts` 定位及生成。理科楼的中庭长联和高考屏见 `src/world/seniorHall.ts`，`tests/exam-display.test.mjs` 验证北京日期切换、跨年和闰年。构建后用 `npm run test:browser` 检查中庭全景和电子屏近景。
+
+玩家碰撞仍按踏步和坡面计算，`src/player/camera.ts` 仅对镜头跟随的地面高度做平滑处理。`tests/player-camera.test.mjs` 覆盖 30、60、120 Hz 下的台阶、起跳、传送及低门楣。
 
 ## 教师建模工作室
 

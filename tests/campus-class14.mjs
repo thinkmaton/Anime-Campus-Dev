@@ -102,8 +102,12 @@ async function choose(index, atDoor) {
   assert.ok(s.events.participants > 40 && s.events.class14)
 }
 try {
+  // Standalone route checks require only Vite. Multiplayer has its own two-client test.
+  if (!process.env.CAMPUS_URL)
+    await page.addInitScript(() => localStorage.setItem('summer-v1', JSON.stringify({ multiplayer: false })))
   await page.goto(url.href)
   await page.waitForFunction(() => window.campusQA)
+  await page.click('#soloEdition')
   const outside = z0 + host.width / 2 + 1.8
   await page.evaluate(async ([x, z]) => window.campusQA.visit(x, z, 0, 0.04, 0), [x0, outside])
   await walk('z', gallery)

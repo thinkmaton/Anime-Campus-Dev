@@ -38,7 +38,7 @@ export function planLakes(lakes: Shore[], roads: Road[], cfg: typeof settings) {
     steps: Surface[] = []
   const water = (x0: number, x1: number, z0: number, z1: number) => {
     if (x1 > x0 && z1 > z0)
-      boxes.push({ x: (x0 + x1) / 2, y: 2, z: (z0 + z1) / 2, w: x1 - x0, h: 4, d: z1 - z0 })
+      boxes.push({ x: (x0 + x1) / 2, y: 2, z: (z0 + z1) / 2, w: x1 - x0, h: 4, d: z1 - z0, water: true })
   }
   const slab = (list: Surface[], x0: number, x1: number, z0: number, z1: number, top = deckY) => {
     const dims = { x: (x0 + x1) / 2, z: (z0 + z1) / 2, w: x1 - x0, d: z1 - z0 }
@@ -78,8 +78,46 @@ export function planLakes(lakes: Shore[], roads: Road[], cfg: typeof settings) {
     }
   }
 
-  water(minX(yixian), maxX(yixian), minZ(yixian), minZ(arch))
-  water(minX(yixian), maxX(yixian), maxZ(arch), maxZ(yixian))
+  // A walkable lakeside pavilion on the pool side of Yixian Lake. Its
+  // exact siting and scale are gameplay estimates, not a measured plan.
+  const west = minX(yixian)
+  const court = { x: west + 8.3, z: yixian.z - 2.5, w: 6.4, d: 6.4, top: deckY }
+  const link = { x: (west + minX(court)) / 2, z: court.z, w: minX(court) - west, d: 2.56, top: deckY }
+  water(west, maxX(yixian), minZ(yixian), minZ(arch))
+  water(west, maxX(yixian), maxZ(arch), minZ(court))
+  water(west, minX(court), minZ(court), minZ(link))
+  water(west, minX(court), maxZ(link), maxZ(court))
+  water(maxX(court), maxX(yixian), minZ(court), maxZ(court))
+  water(west, maxX(yixian), maxZ(court), maxZ(yixian))
+
+  const rails: Footprint[] = []
+  const columns: Footprint[] = []
+  const seats: Footprint[] = [{ x: court.x + 2.62, z: court.z, w: 0.4, d: 4.64 }]
+  const low = minZ(court) + 0.12,
+    high = maxZ(court) - 0.12
+  const left = minX(court) + 0.12,
+    right = maxX(court) - 0.12
+  rails.push({ x: right, z: court.z, w: 0.18, d: high - low })
+  for (const side of [-1, 1]) {
+    const start = side < 0 ? low : maxZ(link) - 0.12
+    const end = side < 0 ? minZ(link) + 0.12 : high
+    rails.push(
+      { x: left, z: (start + end) / 2, w: 0.18, d: end - start },
+      { x: court.x, z: side < 0 ? low : high, w: right - left, d: 0.18 },
+      { x: link.x + 0.06, z: court.z + side * (link.d / 2 - 0.12), w: link.w + 0.12, d: 0.18 }
+    )
+    seats.push({ x: court.x, z: court.z + side * 2.62, w: 4.64, d: 0.4 })
+    for (const dir of [-1, 1])
+      columns.push({ x: court.x + dir * 2.04, z: court.z + side * 2.04, w: 0.52, d: 0.52 })
+  }
+  for (const surface of [court, link]) boxes.push({ ...surface, y: deckY / 2, h: deckY })
+  for (const [fixtures, h] of [
+    [rails, 1.05],
+    [columns, 3.48],
+    [seats, 0.45],
+  ] as const)
+    for (const fixture of fixtures) boxes.push({ ...fixture, y: deckY + h / 2, h })
+  const pavilion = { court, link, rails, columns, seats }
   const { span, rise, stairs } = cfg.yixian
   const height = (x: number) =>
     deckY + rise * (0.5 + 0.5 * Math.cos(Math.PI * Math.min(1, Math.abs(x - arch.x) / (span * 0.5))))
@@ -95,6 +133,6 @@ export function planLakes(lakes: Shore[], roads: Road[], cfg: typeof settings) {
   }
   for (const [x, z, size] of [...cfg.lanxi.willows, ...cfg.yixian.willows])
     boxes.push({ x, z, w: size * 0.47, d: size * 0.47, h: 2.8 * size, y: 1.4 * size })
-  return { lanxi, yixian, main, cross, square, arch, arms, edges, steps, boxes, height }
+  return { lanxi, yixian, main, cross, square, arch, arms, edges, steps, boxes, height, pavilion }
 }
 export type LakePlan = ReturnType<typeof planLakes>

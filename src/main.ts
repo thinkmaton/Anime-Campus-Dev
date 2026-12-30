@@ -1,4 +1,11 @@
-import { activities, inClass, inSquare, plazaFootprint } from './memories/campus'
+import waterfront from '../data/waterfront.json'
+import { waterfowl } from './world/waterfowl'
+import { editions } from './ui/editions'
+import { activities, dormSite, inClass, inSquare, inDormRoom, plazaFootprint } from './memories/campus'
+import { entries } from './memories/album'
+import { online } from './online/panel'
+import { memoryMap } from './online/memoryMap'
+import { presence } from './online/presence'
 import { memories } from './memories/player'
 import visits from '../data/visits.json'
 import { createShip } from './world/ship'
@@ -10,8 +17,11 @@ import { environment } from './world/environment'
 import { campus, buildingDistance } from './world/buildings'
 import { flora } from './world/flora'
 import { createOutdoors } from './world/outdoors'
+import { basketball } from './world/basketball'
 import { Player } from './player/physics'
 import { observer } from './player/view'
+import { seatedPose } from './player/camera'
+import { playerIdentity } from './ui/playerIdentity'
 import { controls } from './controls/input'
 import { animate } from './systems/life'
 import { sounds } from './systems/audio'
@@ -42,8 +52,9 @@ function failed(e: unknown) {
 }
 async function init() {
   let count = 0
-  const progress = () =>
-    ($('startText').textContent = '加载 ' + Math.round((++count * 100) / (buildings.length + 4)) + '%')
+  const progress = () => {
+    $('editionTitle').textContent = '校园加载中 ' + Math.round((++count * 100) / (buildings.length + 4)) + '%'
+  }
   const scene = new T.Scene(),
     cam = new T.PerspectiveCamera(60, viewport.width / viewport.height, 0.12, 1250)
   const renderer = new T.WebGLRenderer({
@@ -65,6 +76,10 @@ async function init() {
   const audio = sounds()
   let origin = 'home'
   const input = controls(canvas, () => isLive() || mode === 'memory', press)
+  const network = online(input.clear, renderer)
+  const edition = editions(network, notify)
+  const dormEntry = entries.findIndex((entry) => entry.id === 'dorm')
+  let visitedDorm = false
   let wasInside = false,
     walked = false,
     mapOverMemory = false
@@ -72,15 +87,19 @@ async function init() {
     origin = mode
     menu('album')
   }
-  function exploreMemory(i: number) {
+  function exploreMemory(i: number, fromCorridor = false) {
     walked = mode === 'classChoice'
+    if (fromCorridor) origin = 'play'
+    if (i === dormEntry) {
+      if (!dormDoor.open) dormDoor.toggle()
+    }
     mode = 'memory'
     paused = true
     input.clear()
     panels()
     audio.start()
     observe(cam, player, input.yaw, input.pitch, false, 0)
-    void memory.open(i, walked)
+    void memory.open(i, walked || fromCorridor)
   }
   function size() {
     cam.aspect = viewport.width / viewport.height
@@ -112,6 +131,7 @@ async function init() {
   const axis = historicAxis(scene)
   const ship = createShip(scene, env.boxes)
   const life = animate(scene)
+  const ducks = waterfowl(scene, roads, waterfront)
   const [trees, models] = await Promise.all([
     flora(scene, [
       { ...ship.shore, y: 0, h: 1 },
@@ -125,8 +145,13 @@ async function init() {
   progress()
   const boxes = [...models.boxes, ...outdoor.boxes, ...trees.boxes, ...env.boxes, ...axis.boxes]
   const player = new Player(boxes, [...models.ramps, ...axis.ramps], layout.bounds)
+  const courts = basketball(scene, cam, player, notify)
   const observe = observer(scene, boxes)
+  const identity = playerIdentity(cam, notify)
+  const peerMap = memoryMap()
+  const multiplayer = presence(scene, cam, player, notify)
   const events = activities(scene, boxes, env.dirty)
+  const dormDoor = models.doors.find((d) => d.name === 'INT_door_dorm')!
   const memory = memories(
     () => menu(walked ? 'classChoice' : 'album'),
     () => menu('map'),
@@ -135,6 +160,9 @@ async function init() {
     player,
     cam,
     audio,
+    network,
+    events,
+    dormDoor,
     events.setLesson,
     () => stream(true)!
   )
@@ -150,7 +178,8 @@ async function init() {
     memory.close(false)
     audio.mix(1)
     audio.start()
-    boarding = third = false
+    sittingAt = undefined
+    third = false
     mode = 'play'
     active = true
     paused = false
@@ -159,13 +188,15 @@ async function init() {
     stream(true)?.catch(failed)
     describe()
   }
-  const seats = [...outdoor.seats, ...models.seats]
-  let sittingAt: (typeof seats)[number] | undefined
+  const seats = [...outdoor.seats, ...models.seats, ...env.seats]
+  let sittingAt: ReturnType<typeof seatedPose> | undefined
+  let visibleAvatar: T.Vector3 | undefined
   const arrival = (i: number) => {
     leaveMapVisit()
+    visitedDorm = false
     const stop = visits[i]
     const [x, z, yaw, pitch, y] = stop.arrival ?? stop.view
-    boarding = false
+    sittingAt = undefined
     third = false
     player.teleport(x, z, y)
     input.look(yaw, pitch)
@@ -177,7 +208,6 @@ async function init() {
   const target = { x: 0, z: 0 }
   let lastX = Infinity,
     lastZ = Infinity,
-    boarding = false,
     wait = 0
   let lookout = 0,
     reducePlaza = false
@@ -199,8 +229,9 @@ async function init() {
   const spawn = layout.places.findIndex((p) => p.id === layout.spawn)
   function warp(i: number) {
     leaveMapVisit()
+    visitedDorm = false
     const p = layout.places[i]
-    boarding = false
+    sittingAt = undefined
     third = false
     player.teleport(p.x, p.z, p.y ?? groundHeight(p.x, p.z, axis.ramps))
     input.look(p.yaw, p.pitch)
@@ -214,16 +245,26 @@ async function init() {
   function actions() {
     let label = ''
     const near = (p: { x: number; z: number }) => Math.hypot(player.x - p.x, player.z - p.z)
-    if (!boarding && inClass(player)) {
-      label = '选择 14 班回忆'
-      interact = () => menu('classChoice')
-    } else if (boarding) {
+    if (sittingAt) {
       label = '起身'
       interact = () => {
-        boarding = false
+        sittingAt = undefined
+        input.clear()
       }
+    } else if (ducks.action) {
+      label = ducks.action
+      interact = ducks.feed
+    } else if (courts.action) {
+      label = courts.action
+      interact = courts.use
+    } else if (inClass(player)) {
+      label = '选择 14 班回忆'
+      interact = () => menu('classChoice')
+    } else if (inDormRoom(player) && dormSite.local(player).z >= -3.4) {
+      label = '宿舍听歌'
+      interact = () => exploreMemory(dormEntry, true)
     } else {
-      const door = models.doors.find((d) => near(d) < 2.55 && player.y < 1)
+      const door = models.doors.find((d) => near(d) < 2.55 && Math.abs(player.y - d.y) < 1)
       let seat: (typeof seats)[number] | undefined
       let dist = 1.86
       for (const s of seats) {
@@ -252,11 +293,9 @@ async function init() {
       } else if (seat) {
         label = '坐下休息'
         interact = () => {
-          sittingAt = seat
-          boarding = true
-          third = false
+          sittingAt = seatedPose(seat)
+          player.vx = player.vz = 0
           input.look(seat.yaw, 0.026)
-          cam.position.set(seat.x, seat.y + 0.77, seat.z)
         }
       } else {
         const sign = props.boards.find(([x, z]) => Math.hypot(player.x - x, player.z - z) < 3)
@@ -267,7 +306,11 @@ async function init() {
       }
     }
     const text = label ? 'E　' + label : ''
-    if (prompt.textContent !== text) prompt.textContent = text
+    if (prompt.textContent !== text) {
+      prompt.textContent = text
+      prompt.classList.toggle('feeding', interact === ducks.feed)
+      $('hud').classList.toggle('seated', !!sittingAt)
+    }
     prompt.hidden = !label
   }
   // Resolve the action on the input edge as well as on rendered frames.
@@ -308,6 +351,7 @@ async function init() {
     } else if (mode === 'memory') {
       memory.close()
       wasInside = inClass(player, 0.16)
+      visitedDorm = inDormRoom(player, 0.16)
       audio.mix(1)
       stream(true)?.catch(failed)
       describe()
@@ -316,9 +360,7 @@ async function init() {
     if (mode === 'air') {
       mode = 'play'
       stream(true)?.catch(failed)
-      if (boarding && sittingAt) {
-        cam.position.set(sittingAt.x, sittingAt.y + 0.77, sittingAt.z)
-      } else observe(cam, player, input.yaw, input.pitch, third, 0)
+      visibleAvatar = observe(cam, player, input.yaw, input.pitch, third, 0, courts.hands, sittingAt)
     }
     if (page === 'play' || page === 'home') {
       mode = page
@@ -369,7 +411,9 @@ async function init() {
     enter(index)
   }
   function press(code: string) {
+    if (!edition.selected) return
     if (code === 'KeyR' && (isLive() || mode === 'home' || mode === 'pause')) return showAlbum()
+    if (mode === 'memory' && code === 'KeyN') return peerMap.toggle()
     if (mode === 'memory' && code === 'KeyM') return menu('map')
     if (mode === 'memory' && code !== 'KeyP') return memory.key(code)
     if (!ready) return
@@ -395,9 +439,14 @@ async function init() {
       else if (isLive() || mode === 'home') menu('map')
     }
     if (!isLive()) return
-    if (code === 'KeyF' && !boarding) third = !third
+    if (code === 'KeyF') third = !third
     if (code === 'KeyE') trigger()
   }
+  canvas.addEventListener('mousedown', (e) => {
+    if (e.button !== 0 || document.pointerLockElement !== canvas || network.open) return
+    if (mode === 'memory') memory.key('KeyE')
+    else if (isLive() && (courts.action || ducks.action)) trigger()
+  })
   document.addEventListener('pointerlockchange', () => {
     if (!document.pointerLockElement && isLive()) menu('pause')
   })
@@ -415,6 +464,10 @@ async function init() {
   }
   $('ui').addEventListener('click', (e) => {
     if (!ready) return
+    if (!edition.selected) {
+      if ((e.target as Element).closest('#full')) void full()
+      return
+    }
     const el = (e.target as HTMLElement).closest<HTMLElement>('button,[data-place]')
     if (!el) {
       if (e.target === $('overlay')) back()
@@ -501,16 +554,40 @@ async function init() {
       )
     )
       title = '游泳池'
+    if (Math.abs(player.x + 258) < 27 && Math.abs(player.z - 222) < 20)
+      title =
+        Math.abs(player.x + 258) < 10 && player.z >= 226 && player.z <= 239 ? '书香园 · 香山书房' : '书香园'
+    if (Math.abs(player.x + 122) < 60 && player.z < -211) title = '北区宿舍湖畔'
+    if (Math.abs(player.x + 213) < 7 && Math.abs(player.z + 70.5) < 4) title = '逸仙湖 · 水榭'
+    if (player.x >= -151 && player.x <= -93 && player.z >= -83.5 && player.z < -70) title = '图书馆'
+    const wall = props.climbingWall
+    if (
+      player.x >= wall.x - 1.5 * wall.w &&
+      player.x < wall.x + wall.w / 2 &&
+      Math.abs(player.z - wall.z) <= wall.d / 2
+    )
+      title = '攀岩墙'
     if (nearby) title = nearby.name
+    if (props.courts.some((p) => Math.abs(player.x - p.x) < 9.5 && Math.abs(player.z - p.z) < 16))
+      title = '篮球场'
     if (ship.contains(player.x, player.z)) title = '纪中号'
     for (const b of buildings) {
       const c = b.academy
-      if (!c) continue
+      if (!c && !b.residence) continue
       const x = player.x - b.position[0],
         z = player.z - b.position[2]
       if (Math.abs(z) > b.width / 2 || Math.abs(x) > b.length / 2) continue
-      if (player.y > 3) {
-        title = c.platform && x >= 8 && z > -3.8 ? '花影流年 · 二楼' : b.name + ' · 二楼'
+      const floor = Math.max(
+        0,
+        Math.min(b.floors - 1, Math.round((player.y - b.position[1]) / b.floorHeight))
+      )
+      if (b.residence || floor > 0) {
+        title =
+          c?.platform && floor === 1 && x >= 8 && z > -3.8
+            ? '花影流年 · 二楼'
+            : b.name + ' · ' + '一二三四五'[floor] + '楼'
+      } else if (!c) {
+        continue
       } else if (c.auditorium && Math.abs(x - c.auditorium[0]) < 6 && Math.abs(z - c.auditorium[2]) < 6)
         title = '高二 · 阶梯室'
       else if (Math.abs(x) < c.roomHalf && z < c.rearDepth - b.width / 2)
@@ -605,16 +682,20 @@ DPR ${renderer.getPixelRatio().toFixed(2)} · ${models.pending ? '加载中 ' + 
       cam.position.set(a.from[0], a.from[1] * zoom, a.from[2])
       cam.lookAt(a.target[0], a.target[1], a.target[2])
     } else if (active && !paused) {
-      if (!boarding) {
+      if (!sittingAt) {
         const nearby = inClass(player, 0.95) || inSquare(player)
         player.radius = nearby ? 0.2 : 0.28
         if (nearby) input.turn(dt)
         input.motion(target, nearby ? 2.8 : 3.6)
-        player.step(dt, target.x, target.z, input.jump)
-        observe(cam, player, input.yaw, input.pitch, third, dt)
+        player.step(dt, target.x, target.z, input.jump, input.yaw)
         if (player.grounded) audio.walk(dt, Math.hypot(player.vx, player.vz))
         stream()?.catch(failed)
-      } else cam.rotation.set(input.pitch, input.yaw, 0, 'YXZ')
+      } else input.turn(dt)
+      visibleAvatar = observe(cam, player, input.yaw, input.pitch, third, dt, courts.hands, sittingAt)
+      if (!visitedDorm && inDormRoom(player, -0.065)) {
+        visitedDorm = true
+        exploreMemory(dormEntry, true)
+      } else if (!inDormRoom(player, 0.2)) visitedDorm = false
       if (!wasInside && inClass(player, -0.065)) {
         player.vx = player.vz = 0
         wasInside = true
@@ -624,7 +705,6 @@ DPR ${renderer.getPixelRatio().toFixed(2)} · ${models.pending ? '加载中 ' + 
       if (frames % 9 === 0) describe()
       wait -= dt
       $('keys').style.opacity = wait > 0 ? '1' : '0'
-      actions()
     } else if (!active && !mapOverMemory) {
       observe(cam, player, 0, 0, false, 0)
       const narrow = cam.aspect < 1
@@ -641,9 +721,33 @@ DPR ${renderer.getPixelRatio().toFixed(2)} · ${models.pending ? '加载中 ' + 
       life(dt, cam, inside || mode === 'air')
     }
     events.update(elapsed, memory.t, memory.level, cam)
+    const inMemory = mode === 'memory' || mapOverMemory
+    const onCampus = active && !inMemory && mode !== 'air'
+    const step = isLive() ? dt : 0
+    courts.update(step, input.yaw, input.pitch, onCampus, third)
+    ducks.update(step, player, onCampus, multiplayer.peers)
+    if (isLive()) {
+      actions()
+      const hint = third ? '切至第一人称' : '切至第三人称'
+      if ($('viewHint').textContent !== hint) $('viewHint').textContent = hint
+    }
+    const room = inMemory ? (memory.room ?? 'loading') : active && mode !== 'air' ? 'campus' : undefined
+    const seat = inMemory ? undefined : sittingAt
+    multiplayer.frame({
+      now,
+      dt,
+      room,
+      yaw: input.yaw,
+      seat,
+      crouched: inMemory && memory.crouched,
+      paused: (!isLive() && mode !== 'memory') || network.open,
+      show: isLive() || mode === 'memory',
+    })
+    identity.update(multiplayer.self, isLive() ? visibleAvatar : undefined, !!seat)
+    peerMap.update(now, mode === 'memory' ? memory.room : undefined, player, input.yaw, multiplayer.peers)
     $('cross').hidden = mode !== 'memory' && third
     ship.update(cam, quality === 0 || reducePlaza)
-    const upstairs = mode !== 'air' && !boarding && inClass(player)
+    const upstairs = mode !== 'air' && !sittingAt && inClass(player)
     // Both rows of palms are behind the south wing when inside Class 14.
     axis.palms.visible = !upstairs
     models.indoors(upstairs)
@@ -659,17 +763,19 @@ DPR ${renderer.getPixelRatio().toFixed(2)} · ${models.pending ? '加载中 ' + 
   progress()
   $('startText').textContent = '开始探索'
   ;($('play') as HTMLButtonElement).disabled = false
+  edition.ready()
   renderer.setAnimationLoop(frame)
   if (new URLSearchParams(location.search).has('qa')) {
     Object.assign(window, {
       campusQA: {
         async visit(x: number, z: number, yaw: number, pitch: number, y = groundHeight(x, z, axis.ramps)) {
           leaveMapVisit()
+          visitedDorm = false
           if (mode === 'memory') leaveOnFoot()
           mode = 'play'
           active = true
           paused = false
-          boarding = false
+          sittingAt = undefined
           third = false
           wait = 0
           input.clear()
@@ -683,8 +789,12 @@ DPR ${renderer.getPixelRatio().toFixed(2)} · ${models.pending ? '加载中 ' + 
           return {
             fps,
             mode,
+            edition: edition.selected,
             events: events.stats(),
             audio: audio.stats(),
+            multiplayer: multiplayer.stats(),
+            basketball: courts.stats(),
+            waterfowl: ducks.stats(),
             view: { ...viewport, aspect: cam.aspect },
             memory: mode === 'memory' || mapOverMemory ? memory.stats() : undefined,
             quality,
@@ -694,7 +804,9 @@ DPR ${renderer.getPixelRatio().toFixed(2)} · ${models.pending ? '加载中 ' + 
             z: player.z,
             yaw: input.yaw,
             third,
-            boarding,
+            boarding: !!sittingAt,
+            eyeY: cam.position.y,
+            avatar: visibleAvatar && isLive() ? { ...visibleAvatar } : undefined,
             loaded: models.loaded,
             pending: models.pending,
             ...renderer.info.render,

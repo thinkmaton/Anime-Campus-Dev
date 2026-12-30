@@ -22,11 +22,11 @@ function cut(boxes: Box[], slot: Rect) {
     bottom = slot.z + slot.d / 2
   const add = (a: number, b: number, c: number, d: number, original: Box) => {
     if (b - a > 1e-6 && d - c > 1e-6)
-      boxes.push({ x: (a + b) / 2, z: (c + d) / 2, w: b - a, d: d - c, h: original.h, y: original.y })
+      boxes.push({ ...original, x: (a + b) / 2, z: (c + d) / 2, w: b - a, d: d - c })
   }
   for (let i = boxes.length - 1; i >= 0; i--) {
     const box = boxes[i]
-    if (box.h !== 4 || box.y !== 2) continue
+    if (!box.water) continue
     const x0 = box.x - box.w / 2,
       x1 = box.x + box.w / 2,
       z0 = box.z - box.d / 2,

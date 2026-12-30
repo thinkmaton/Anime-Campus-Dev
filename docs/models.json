@@ -69,8 +69,8 @@
   },
   "canteen-0.glb": {
     "objects": 2,
-    "vertices": 60664,
-    "triangles": 30532,
+    "vertices": 62612,
+    "triangles": 31506,
     "materials": 2,
     "textures": 0,
     "sizeMeters": [
@@ -78,16 +78,16 @@
       9.047,
       24.536
     ],
-    "before": 2855628,
-    "bytes": 398612,
-    "savedPercent": 86,
+    "before": 2947184,
+    "bytes": 409120,
+    "savedPercent": 86.1,
     "budget": 65000,
     "overBudget": false
   },
   "canteen-1.glb": {
     "objects": 2,
-    "vertices": 7496,
-    "triangles": 3848,
+    "vertices": 7680,
+    "triangles": 3940,
     "materials": 2,
     "textures": 0,
     "sizeMeters": [
@@ -95,8 +95,8 @@
       9.047,
       24.536
     ],
-    "before": 356120,
-    "bytes": 52328,
+    "before": 364768,
+    "bytes": 53652,
     "savedPercent": 85.3,
     "budget": 20000,
     "overBudget": false
@@ -135,6 +135,74 @@
     "budget": 1600,
     "overBudget": false
   },
+  "canteen3-0.glb": {
+    "objects": 2,
+    "vertices": 40580,
+    "triangles": 20350,
+    "materials": 2,
+    "textures": 0,
+    "sizeMeters": [
+      39.217,
+      14.147,
+      19.653
+    ],
+    "before": 1910892,
+    "bytes": 269920,
+    "savedPercent": 85.9,
+    "budget": 65000,
+    "overBudget": false
+  },
+  "canteen3-1.glb": {
+    "objects": 1,
+    "vertices": 7780,
+    "triangles": 3920,
+    "materials": 2,
+    "textures": 0,
+    "sizeMeters": [
+      39.217,
+      14.146,
+      19.653
+    ],
+    "before": 368100,
+    "bytes": 57184,
+    "savedPercent": 84.5,
+    "budget": 20000,
+    "overBudget": false
+  },
+  "canteen3-2.glb": {
+    "objects": 1,
+    "vertices": 388,
+    "triangles": 194,
+    "materials": 2,
+    "textures": 0,
+    "sizeMeters": [
+      34.28,
+      14.146,
+      16.28
+    ],
+    "before": 20468,
+    "bytes": 6464,
+    "savedPercent": 68.4,
+    "budget": 6000,
+    "overBudget": false
+  },
+  "canteen3-3.glb": {
+    "objects": 1,
+    "vertices": 136,
+    "triangles": 68,
+    "materials": 1,
+    "textures": 0,
+    "sizeMeters": [
+      34.28,
+      14.146,
+      16.28
+    ],
+    "before": 7660,
+    "bytes": 3188,
+    "savedPercent": 58.4,
+    "budget": 1600,
+    "overBudget": false
+  },
   "class14-0.glb": {
     "objects": 2,
     "vertices": 13224,
@@ -150,6 +218,74 @@
     "bytes": 107484,
     "savedPercent": 82.8,
     "budget": 65000,
+    "overBudget": false
+  },
+  "comprehensive-0.glb": {
+    "objects": 1,
+    "vertices": 102974,
+    "triangles": 51742,
+    "materials": 2,
+    "textures": 0,
+    "sizeMeters": [
+      31.575,
+      23.139,
+      53.518
+    ],
+    "before": 5145708,
+    "bytes": 700524,
+    "savedPercent": 86.4,
+    "budget": 65000,
+    "overBudget": false
+  },
+  "comprehensive-1.glb": {
+    "objects": 1,
+    "vertices": 20864,
+    "triangles": 10564,
+    "materials": 2,
+    "textures": 0,
+    "sizeMeters": [
+      31.577,
+      23.139,
+      53.521
+    ],
+    "before": 983708,
+    "bytes": 150764,
+    "savedPercent": 84.7,
+    "budget": 20000,
+    "overBudget": false
+  },
+  "comprehensive-2.glb": {
+    "objects": 1,
+    "vertices": 5404,
+    "triangles": 2708,
+    "materials": 2,
+    "textures": 0,
+    "sizeMeters": [
+      31.36,
+      22.522,
+      53.36
+    ],
+    "before": 256312,
+    "bytes": 43216,
+    "savedPercent": 83.1,
+    "budget": 6000,
+    "overBudget": false
+  },
+  "comprehensive-3.glb": {
+    "objects": 1,
+    "vertices": 1434,
+    "triangles": 714,
+    "materials": 1,
+    "textures": 0,
+    "sizeMeters": [
+      31.36,
+      22.385,
+      53.36
+    ],
+    "before": 68688,
+    "bytes": 13488,
+    "savedPercent": 80.4,
+    "budget": 1600,
     "overBudget": false
   },
   "crescent-0.glb": {
@@ -221,70 +357,70 @@
     "overBudget": false
   },
   "dorm-0.glb": {
-    "objects": 1,
-    "vertices": 60580,
-    "triangles": 30222,
+    "objects": 2,
+    "vertices": 117016,
+    "triangles": 58508,
     "materials": 2,
     "textures": 0,
     "sizeMeters": [
-      67.433,
-      20.249,
-      19.086
+      57.255,
+      18.434,
+      13.605
     ],
-    "before": 2849116,
-    "bytes": 405280,
-    "savedPercent": 85.8,
+    "before": 5844412,
+    "bytes": 735392,
+    "savedPercent": 87.4,
     "budget": 65000,
     "overBudget": false
   },
   "dorm-1.glb": {
     "objects": 1,
-    "vertices": 6828,
-    "triangles": 3402,
+    "vertices": 37728,
+    "triangles": 18864,
     "materials": 2,
     "textures": 0,
     "sizeMeters": [
-      67.434,
-      20.249,
-      19.087
+      57.255,
+      18.375,
+      13.605
     ],
-    "before": 323092,
-    "bytes": 46148,
-    "savedPercent": 85.7,
+    "before": 1775508,
+    "bytes": 241852,
+    "savedPercent": 86.4,
     "budget": 20000,
     "overBudget": false
   },
   "dorm-2.glb": {
     "objects": 1,
-    "vertices": 1064,
-    "triangles": 526,
-    "materials": 2,
+    "vertices": 8208,
+    "triangles": 4104,
+    "materials": 1,
     "textures": 0,
     "sizeMeters": [
-      67.24,
-      19.938,
-      18.24
+      57.2,
+      18.375,
+      13.605
     ],
-    "before": 52192,
-    "bytes": 11316,
-    "savedPercent": 78.3,
+    "before": 387072,
+    "bytes": 61196,
+    "savedPercent": 84.2,
     "budget": 6000,
     "overBudget": false
   },
   "dorm-3.glb": {
     "objects": 1,
-    "vertices": 62,
-    "triangles": 30,
+    "vertices": 408,
+    "triangles": 204,
     "materials": 1,
     "textures": 0,
     "sizeMeters": [
-      67.24,
-      19.8,
-      18.24
+      57.2,
+      18.155,
+      13.6
     ],
-    "before": 4156,
-    "bytes": 2676,
-    "savedPercent": 35.6,
+    "before": 20460,
+    "bytes": 4716,
+    "savedPercent": 77,
     "budget": 1600,
     "overBudget": false
   },
@@ -374,9 +510,9 @@
     "overBudget": false
   },
   "gym-0.glb": {
-    "objects": 1,
-    "vertices": 4238,
-    "triangles": 2118,
+    "objects": 2,
+    "vertices": 71704,
+    "triangles": 35830,
     "materials": 2,
     "textures": 0,
     "sizeMeters": [
@@ -384,9 +520,9 @@
       13.861,
       34.905
     ],
-    "before": 201400,
-    "bytes": 30784,
-    "savedPercent": 84.7,
+    "before": 3575092,
+    "bytes": 516804,
+    "savedPercent": 85.5,
     "budget": 65000,
     "overBudget": false
   },
@@ -402,7 +538,7 @@
       34.905
     ],
     "before": 118676,
-    "bytes": 20260,
+    "bytes": 20272,
     "savedPercent": 82.9,
     "budget": 20000,
     "overBudget": false
@@ -419,7 +555,7 @@
       34.905
     ],
     "before": 37444,
-    "bytes": 8464,
+    "bytes": 8476,
     "savedPercent": 77.4,
     "budget": 6000,
     "overBudget": false
@@ -436,8 +572,8 @@
       34.17
     ],
     "before": 7520,
-    "bytes": 3152,
-    "savedPercent": 58.1,
+    "bytes": 3160,
+    "savedPercent": 58,
     "budget": 1600,
     "overBudget": false
   },
@@ -579,8 +715,8 @@
   },
   "humanities-0.glb": {
     "objects": 3,
-    "vertices": 79180,
-    "triangles": 39510,
+    "vertices": 85492,
+    "triangles": 42666,
     "materials": 2,
     "textures": 0,
     "sizeMeters": [
@@ -588,16 +724,16 @@
       14.263,
       35.145
     ],
-    "before": 3725292,
-    "bytes": 513040,
-    "savedPercent": 86.2,
+    "before": 4022804,
+    "bytes": 549928,
+    "savedPercent": 86.3,
     "budget": 65000,
     "overBudget": false
   },
   "humanities-1.glb": {
     "objects": 1,
-    "vertices": 9560,
-    "triangles": 4780,
+    "vertices": 9720,
+    "triangles": 4860,
     "materials": 2,
     "textures": 0,
     "sizeMeters": [
@@ -605,8 +741,8 @@
       14.263,
       35.145
     ],
-    "before": 451608,
-    "bytes": 67620,
+    "before": 459128,
+    "bytes": 68808,
     "savedPercent": 85,
     "budget": 20000,
     "overBudget": false
@@ -647,8 +783,8 @@
   },
   "laboratory-0.glb": {
     "objects": 1,
-    "vertices": 49398,
-    "triangles": 24480,
+    "vertices": 50002,
+    "triangles": 24782,
     "materials": 2,
     "textures": 0,
     "sizeMeters": [
@@ -656,16 +792,16 @@
       20.175,
       42.446
     ],
-    "before": 2322700,
-    "bytes": 366312,
+    "before": 2351088,
+    "bytes": 370640,
     "savedPercent": 84.2,
     "budget": 65000,
     "overBudget": false
   },
   "laboratory-1.glb": {
     "objects": 1,
-    "vertices": 17562,
-    "triangles": 8644,
+    "vertices": 17962,
+    "triangles": 8844,
     "materials": 2,
     "textures": 0,
     "sizeMeters": [
@@ -673,16 +809,16 @@
       20.175,
       42.446
     ],
-    "before": 826888,
-    "bytes": 124372,
-    "savedPercent": 85,
+    "before": 845688,
+    "bytes": 127320,
+    "savedPercent": 84.9,
     "budget": 20000,
     "overBudget": false
   },
   "laboratory-2.glb": {
     "objects": 1,
-    "vertices": 3058,
-    "triangles": 1486,
+    "vertices": 3154,
+    "triangles": 1534,
     "materials": 2,
     "textures": 0,
     "sizeMeters": [
@@ -690,8 +826,8 @@
       19.864,
       42.36
     ],
-    "before": 145748,
-    "bytes": 25852,
+    "before": 150260,
+    "bytes": 26592,
     "savedPercent": 82.3,
     "budget": 6000,
     "overBudget": false
@@ -714,70 +850,70 @@
     "overBudget": false
   },
   "library-0.glb": {
-    "objects": 1,
-    "vertices": 50624,
-    "triangles": 25226,
+    "objects": 3,
+    "vertices": 70743,
+    "triangles": 35373,
     "materials": 2,
     "textures": 0,
     "sizeMeters": [
-      60.447,
-      19.049,
-      24.073
+      58.3,
+      18.6,
+      23.277
     ],
-    "before": 2381092,
-    "bytes": 345580,
-    "savedPercent": 85.5,
+    "before": 3329164,
+    "bytes": 433488,
+    "savedPercent": 87,
     "budget": 65000,
     "overBudget": false
   },
   "library-1.glb": {
     "objects": 1,
-    "vertices": 5516,
-    "triangles": 2746,
+    "vertices": 4740,
+    "triangles": 2370,
     "materials": 2,
     "textures": 0,
     "sizeMeters": [
-      60.447,
-      19.049,
-      24.073
+      58.3,
+      18.6,
+      23.277
     ],
-    "before": 261440,
-    "bytes": 38900,
-    "savedPercent": 85.1,
+    "before": 225028,
+    "bytes": 34524,
+    "savedPercent": 84.7,
     "budget": 20000,
     "overBudget": false
   },
   "library-2.glb": {
     "objects": 1,
-    "vertices": 856,
-    "triangles": 422,
+    "vertices": 556,
+    "triangles": 278,
     "materials": 2,
     "textures": 0,
     "sizeMeters": [
-      60.24,
-      18.737,
-      23.24
+      58.3,
+      18.6,
+      23.277
     ],
-    "before": 42436,
-    "bytes": 10076,
-    "savedPercent": 76.3,
+    "before": 28356,
+    "bytes": 7436,
+    "savedPercent": 73.8,
     "budget": 6000,
     "overBudget": false
   },
   "library-3.glb": {
     "objects": 1,
-    "vertices": 62,
-    "triangles": 30,
+    "vertices": 120,
+    "triangles": 60,
     "materials": 1,
     "textures": 0,
     "sizeMeters": [
-      60.24,
+      58.3,
       18.6,
-      23.24
+      21.31
     ],
-    "before": 4160,
-    "bytes": 2684,
-    "savedPercent": 35.5,
+    "before": 6904,
+    "bytes": 3024,
+    "savedPercent": 56.2,
     "budget": 1600,
     "overBudget": false
   },
@@ -1123,8 +1259,8 @@
   },
   "planetarium-0.glb": {
     "objects": 1,
-    "vertices": 48996,
-    "triangles": 24170,
+    "vertices": 49908,
+    "triangles": 24626,
     "materials": 2,
     "textures": 0,
     "sizeMeters": [
@@ -1132,16 +1268,16 @@
       14,
       20.795
     ],
-    "before": 2303104,
-    "bytes": 407968,
+    "before": 2345968,
+    "bytes": 416216,
     "savedPercent": 82.3,
     "budget": 65000,
     "overBudget": false
   },
   "planetarium-1.glb": {
     "objects": 1,
-    "vertices": 16440,
-    "triangles": 8214,
+    "vertices": 17080,
+    "triangles": 8534,
     "materials": 2,
     "textures": 0,
     "sizeMeters": [
@@ -1149,16 +1285,16 @@
       14,
       20.795
     ],
-    "before": 774896,
-    "bytes": 131316,
-    "savedPercent": 83.1,
+    "before": 804976,
+    "bytes": 136992,
+    "savedPercent": 83,
     "budget": 20000,
     "overBudget": false
   },
   "planetarium-2.glb": {
     "objects": 1,
-    "vertices": 4388,
-    "triangles": 2190,
+    "vertices": 4484,
+    "triangles": 2238,
     "materials": 2,
     "textures": 0,
     "sizeMeters": [
@@ -1166,16 +1302,16 @@
       14,
       20.795
     ],
-    "before": 208452,
-    "bytes": 41596,
-    "savedPercent": 80,
+    "before": 212964,
+    "bytes": 42464,
+    "savedPercent": 80.1,
     "budget": 6000,
     "overBudget": false
   },
   "planetarium-3.glb": {
     "objects": 1,
-    "vertices": 1618,
-    "triangles": 806,
+    "vertices": 1706,
+    "triangles": 850,
     "materials": 1,
     "textures": 0,
     "sizeMeters": [
@@ -1183,8 +1319,8 @@
       14,
       20.516
     ],
-    "before": 77296,
-    "bytes": 16468,
+    "before": 81432,
+    "bytes": 17308,
     "savedPercent": 78.7,
     "budget": 1600,
     "overBudget": false
@@ -1327,120 +1463,120 @@
   },
   "senior1-0.glb": {
     "objects": 1,
-    "vertices": 47254,
-    "triangles": 23556,
+    "vertices": 70286,
+    "triangles": 35038,
     "materials": 2,
     "textures": 0,
     "sizeMeters": [
-      58.446,
-      16.438,
-      19.368
+      30.324,
+      16.434,
+      53.514
     ],
-    "before": 2222808,
-    "bytes": 327780,
-    "savedPercent": 85.3,
+    "before": 3513076,
+    "bytes": 485332,
+    "savedPercent": 86.2,
     "budget": 65000,
     "overBudget": false
   },
   "senior1-1.glb": {
     "objects": 1,
-    "vertices": 7508,
-    "triangles": 3742,
+    "vertices": 12224,
+    "triangles": 6076,
     "materials": 2,
     "textures": 0,
     "sizeMeters": [
-      58.447,
-      16.438,
-      19.371
+      30.325,
+      16.434,
+      53.518
     ],
-    "before": 355084,
-    "bytes": 55420,
-    "savedPercent": 84.4,
+    "before": 576596,
+    "bytes": 92444,
+    "savedPercent": 84,
     "budget": 20000,
     "overBudget": false
   },
   "senior1-2.glb": {
     "objects": 1,
-    "vertices": 728,
-    "triangles": 358,
+    "vertices": 2652,
+    "triangles": 1308,
     "materials": 2,
     "textures": 0,
     "sizeMeters": [
-      58.24,
-      15.938,
-      19.24
+      29.36,
+      16.123,
+      53.36
     ],
-    "before": 36400,
-    "bytes": 9236,
-    "savedPercent": 74.6,
+    "before": 126804,
+    "bytes": 23080,
+    "savedPercent": 81.8,
     "budget": 6000,
     "overBudget": false
   },
   "senior1-3.glb": {
     "objects": 1,
-    "vertices": 62,
-    "triangles": 30,
+    "vertices": 522,
+    "triangles": 258,
     "materials": 1,
     "textures": 0,
     "sizeMeters": [
-      58.24,
-      15.8,
-      19.24
+      29.36,
+      15.985,
+      53.36
     ],
-    "before": 4160,
-    "bytes": 2676,
-    "savedPercent": 35.7,
+    "before": 25804,
+    "bytes": 6528,
+    "savedPercent": 74.7,
     "budget": 1600,
     "overBudget": false
   },
   "senior2-0.glb": {
     "objects": 3,
-    "vertices": 102134,
-    "triangles": 50872,
+    "vertices": 103386,
+    "triangles": 51498,
     "materials": 2,
     "textures": 0,
     "sizeMeters": [
       61.541,
       12.252,
-      40.75
+      41.127
     ],
-    "before": 4803420,
-    "bytes": 700828,
-    "savedPercent": 85.4,
+    "before": 4862240,
+    "bytes": 702968,
+    "savedPercent": 85.5,
     "budget": 65000,
     "overBudget": false
   },
   "senior2-1.glb": {
     "objects": 1,
-    "vertices": 12696,
-    "triangles": 6288,
+    "vertices": 14000,
+    "triangles": 6940,
     "materials": 2,
     "textures": 0,
     "sizeMeters": [
       61.541,
       12.252,
-      40.75
+      41.127
     ],
-    "before": 598636,
-    "bytes": 96328,
-    "savedPercent": 83.9,
+    "before": 659928,
+    "bytes": 104828,
+    "savedPercent": 84.1,
     "budget": 20000,
     "overBudget": false
   },
   "senior2-2.glb": {
     "objects": 1,
-    "vertices": 2956,
-    "triangles": 1448,
+    "vertices": 3892,
+    "triangles": 1916,
     "materials": 2,
     "textures": 0,
     "sizeMeters": [
       61.32,
       11.941,
-      40.32
+      40.475
     ],
-    "before": 141020,
-    "bytes": 27412,
-    "savedPercent": 80.6,
+    "before": 185016,
+    "bytes": 33416,
+    "savedPercent": 81.9,
     "budget": 6000,
     "overBudget": false
   },
@@ -1463,34 +1599,34 @@
   },
   "senior3-0.glb": {
     "objects": 3,
-    "vertices": 84988,
-    "triangles": 42414,
+    "vertices": 97472,
+    "triangles": 48656,
     "materials": 2,
     "textures": 0,
     "sizeMeters": [
       52.2,
       18.463,
-      37.145
+      40.513
     ],
-    "before": 3998256,
-    "bytes": 547472,
-    "savedPercent": 86.3,
+    "before": 4585848,
+    "bytes": 625332,
+    "savedPercent": 86.4,
     "budget": 65000,
     "overBudget": false
   },
   "senior3-1.glb": {
     "objects": 1,
-    "vertices": 10760,
-    "triangles": 5380,
+    "vertices": 11624,
+    "triangles": 5812,
     "materials": 2,
     "textures": 0,
     "sizeMeters": [
       52.18,
       18.463,
-      37.145
+      40.513
     ],
-    "before": 508008,
-    "bytes": 75288,
+    "before": 548620,
+    "bytes": 81328,
     "savedPercent": 85.2,
     "budget": 20000,
     "overBudget": false
@@ -1667,8 +1803,8 @@
   },
   "yixian-0.glb": {
     "objects": 1,
-    "vertices": 39172,
-    "triangles": 19466,
+    "vertices": 44780,
+    "triangles": 22258,
     "materials": 2,
     "textures": 0,
     "sizeMeters": [
@@ -1676,16 +1812,16 @@
       18.699,
       29.8
     ],
-    "before": 1842640,
-    "bytes": 281044,
+    "before": 2106144,
+    "bytes": 322572,
     "savedPercent": 84.7,
     "budget": 65000,
     "overBudget": false
   },
   "yixian-1.glb": {
     "objects": 1,
-    "vertices": 8156,
-    "triangles": 4046,
+    "vertices": 9828,
+    "triangles": 4882,
     "materials": 2,
     "textures": 0,
     "sizeMeters": [
@@ -1693,9 +1829,9 @@
       18.699,
       29.747
     ],
-    "before": 385400,
-    "bytes": 60108,
-    "savedPercent": 84.4,
+    "before": 463988,
+    "bytes": 73080,
+    "savedPercent": 84.2,
     "budget": 20000,
     "overBudget": false
   },

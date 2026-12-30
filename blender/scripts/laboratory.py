@@ -152,6 +152,10 @@ def clock(e, y, r):
     dark='#393a4c'
     e.relief(0,y,.159,2.31*r,2.31*r,.25,CREAM)
     e.panel(0,y,.294,2.08*r,2.08*r,'#fff8de')
+    if e.a.lod < 2:
+        for s in (-1,1):
+            e.panel(s*1.067*r,y,.299,.063,2.17*r,OAK)
+            e.panel(0,y+s*1.067*r,.299,2.17*r,.063,OAK)
     n = (56,32,16)[e.a.lod]
     def p(angle, radius, k):
         return e.point(r*radius*sin(angle),y+r*radius*cos(angle),k)
@@ -179,6 +183,22 @@ def clock(e, y, r):
     e.panel(0,y,.401,.151,.151,'#a2503e')
 
 
+def casements(e, width, base, height):
+    """Three top-hinged lights stand proud of the bronze staircase glazing."""
+    a = e.a
+    col, row = width/4, height/12
+    for ix, iy in ((1, 1), (0, 8), (2, 9)):
+        x = (ix-1.5)*col
+        top = base+row*(iy+1)
+        left, right = x-col*.47, x+col*.47
+        points = [e.point(u,y,k) for u,y,k in
+                  ((left,top-row*.83,.532), (right,top-row*.83,.532),
+                   (right,top,.261),(left,top,.261))]
+        a.shape(points, [(0,1,2,3),(3,2,1,0)], '#8fa3a3', [.7,.7,1.,1.], True)
+        for i in range(4):
+            a.beam(points[i-1], points[i], .044, .043, '#3d3937', closed=False)
+
+
 def tower(a, x, front, size):
     f, floor_count = a.floor, a.n
     h = f*(floor_count+1)+.57
@@ -196,6 +216,9 @@ def tower(a, x, front, size):
     hip_roof(a,x,h,center,size,size,a.b['roof']['height']*.736,a.tiles,eave=1.022,ridge=.025)
     if a.lod==3:
         return
+    # White collar below the flared tile eaves, continuous around the clock.
+    a.box(x,h-.421,center,size+.352,.328,size+.352,CREAM,shade=(.91,.67))
+    a.box(x,h-.614,center,size+.261,.072,size+.261,OAK)
     for nx,nz in ((0,1), (1,0), (-1,0), (0,-1)):
         e = Elevation(a,x+size*.5*nx,center+size*.5*nz,nx,nz)
         clock(e,h-f*.615,min(f*.381,size*.228))
@@ -205,12 +228,17 @@ def tower(a, x, front, size):
             e.relief(0,f*level,.073,size+.096,.146,.162,CREAM)
         for side in (-1,1):
             e.relief(side*(size/2-.44),h*.5,.06,.56,h,.19,tone(a.wall,.84))
+            e.relief(side*(size/2-.086),h*.5,.132,.158,h-.43,.083,CREAM)
+            if not nz:
+                e.relief(side*size*.172,f*a.n/2,.123,.14,f*a.n,.094,CREAM)
             if nz==1:
                 e.relief(side*(opening/2+.125),f*a.n/2,.179,.242,f*a.n,.274,CREAM)
                 w=(size-opening)/2
                 e.relief(side*(opening+w)/2,.424,.14,w,.85,.523,SAND)
         if nz==1:
             glazing(e,0,f*(a.n+1)/2,opening-.112,f*(a.n-1)-.15,4,12,.21)
+            if not a.lod:
+                casements(e,opening-.112,f+.075,f*(a.n-1)-.15)
             plaque(a,x,(lintel+f)/2,front+.128,opening*.905)
     # Recessed ceiling and paving under the clock; free passage leads into the garden.
     if a.lod<2:

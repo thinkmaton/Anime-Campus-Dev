@@ -79,12 +79,16 @@ try {
         return gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL)
       })(),
     }))
+    assert.ok(await page.isHidden('#play'))
+    await shot(name + '-editions')
+    await page.click('#soloEdition')
     await shot(name + '-home')
     await page.click('#play')
     await page.waitForTimeout(3600)
     metrics.spawn = await stats()
     console.log(name, metrics.spawn)
     assert.equal(metrics.spawn.mode, 'play')
+    assert.equal(await page.textContent('#viewHint'), '切至第三人称')
     if (mobile) {
       await shot('touch-landscape')
       const cdp = await page.context().newCDPSession(page)
@@ -125,6 +129,11 @@ try {
       await page.tap('[data-room="5"]')
       await page.waitForFunction(() => window.campusQA.stats().pending === 0)
       assert.ok(Math.abs((await stats()).z - 192.75) < 0.01)
+      await page.tap('#map')
+      await page.tap('.dest [data-place="29"]')
+      await page.waitForFunction(() => window.campusQA.stats().pending === 0)
+      assert.equal(await page.innerText('#place'), '攀岩墙')
+      await shot('touch-climbing-wall')
       await page.tap('#map')
       await page.tap('.dest [data-place="3"]')
       await page.waitForTimeout(1000)
@@ -190,6 +199,7 @@ try {
       await page.keyboard.press('f')
       await shot('third')
       assert.ok((await stats()).third)
+      assert.equal(await page.textContent('#viewHint'), '切至第一人称')
       await page.keyboard.press('m')
       await shot('map')
       await page.click('#fly')
@@ -238,10 +248,14 @@ try {
         ['pool', -244, -36, 0.42, -0.1],
         ['arch', -219.5, -87, -1.57, 0.09],
         ['plaza', -156, -8, Math.PI / 2, 0.16],
-        ['science-court', -245, -160.5, 0, 0.23],
+        ['science-court', -245, -160.5, 0, 0.42],
+        ['exam-display', -236.7, -171, 0, 0.07],
         ['humanities-court', -248, -115, 0, 0.19],
         ['senior2-court', -184, 213, 0, 0.16],
-        ['dining-entry', -125, -181, -0.485, 0.14],
+        ['dining-entry', -253, -217, -0.485, 0.14],
+        ['third-dining-porch', -289.5, -156.5, 0.82, 0.18],
+        ['third-dining-door', -293.19, -164.4, 2.04, 0.1, 0.96],
+        ['climbing-wall', -290, 77, -Math.PI / 2, 0.27],
         ['class-angle', -248.4, -179, -0.45, 0.06],
       ]
       metrics.views = {}
@@ -287,10 +301,10 @@ try {
       await holdUntil('w', () => window.campusQA.stats().z < -46.55)
       await holdUntil('d', () => window.campusQA.stats().x > -187.55)
       assert.ok(Math.abs((await stats()).y - 1.56) < 0.01)
-      await visit(-117, -187, 0, 0)
-      await holdUntil('w', () => window.campusQA.stats().z < -195)
+      await visit(-245, -223, 0, 0)
+      await holdUntil('w', () => window.campusQA.stats().z < -231)
       assert.ok(Math.abs((await stats()).y - 0.48) < 0.01)
-      await visit(-118, -200.8, 0, -0.12, 0.48)
+      await visit(-246, -236.8, 0, -0.12, 0.48)
       await page.keyboard.press('e')
       assert.ok((await stats()).boarding)
       await page.keyboard.press('e')

@@ -1,0 +1,39 @@
+.fixturePin {
+  position: absolute;
+  width: 36px;
+  height: 36px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  pointer-events: auto;
+}
+.fixturePin::before {
+  display: block;
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fffef2;
+  border: 2px solid #284e63;
+  box-shadow:
+    0 0 0 2px #ffffffbc,
+    0 1px 7px #12354caa;
+}
+.fixturePin.focused::before,
+.fixturePin:hover::before {
+  background: var(--gold);
+  border-color: #183e54;
+  box-shadow:
+    0 0 0 2px #fff7cc,
+    0 0 0 7px #ffdb684d;
+}
+#useFixture {
+  position: absolute;
+  bottom: 13%;
+  left: 50%;
+  translate: -50% 0;
+  min-height: 44px;
+  padding: 9px 18px;
+  font-size: 14px;
+  background: #10394ce0;
+  border-color: var(--gold);
+}

@@ -1,4 +1,7 @@
-import * as T from 'three'
+import type * as T from 'three'
+import { dormControls } from './dormControls'
+import type { Door } from '../world/buildings'
+import type { activities } from './campus'
 import { $, icon, prefs, landscapeButton } from '../ui/view'
 import { soundtrack } from './soundtrack'
 import { meetingCue } from './meetingCue'
@@ -8,7 +11,10 @@ import './player.css'
 import type { sounds } from '../systems/audio'
 import type { controls } from '../controls/input'
 import type { Player } from '../player/physics'
-import { classSite, squareSite, inClass, inSquare, type Lesson } from './campus'
+import { StepFollower } from '../player/camera'
+import type { online } from '../online/panel'
+import dorm from '../../data/dorm.json'
+import { classSite, dormSite, squareSite, inClass, inSquare, inDormRoom, type Lesson } from './campus'
 type Input = ReturnType<typeof controls>
 
 // An invitation from the album moves the campus player. Crossing the classroom
@@ -21,23 +27,29 @@ export function memories(
   player: Player,
   camera: T.PerspectiveCamera,
   audio: ReturnType<typeof sounds>,
-  lesson: (type: Lesson) => void,
+  network: ReturnType<typeof online>,
+  events: ReturnType<typeof activities>,
+  dormDoor: Door,
+  lesson: (type: Lesson | 'dorm') => void,
   refresh: () => Promise<unknown>
 ) {
   const box = $('memoryWorld')
+  let objects: ReturnType<typeof dormControls> | undefined
   // Classroom dialogue should stay intelligible on a phone speaker.
   const meetingAmbience = 0.035
   const sound = soundtrack(audio.dialogue)
   let cue: ReturnType<typeof meetingCue> | undefined
   const track = () => cue?.speech ?? sound
   const motion = { x: 0, z: 0 }
+  const elevation = new StepFollower()
   let index = 0,
     epoch = 0,
     ready = false,
     lowPose = false,
     eye = 1.61
   let original: { yaw: number; pitch: number; run: boolean; x: number; y: number; z: number } | undefined
-  const site = () => (index === 2 ? squareSite : classSite)
+  const inDorm = () => entries[index].id === 'dorm'
+  const site = () => (inDorm() ? dormSite : index === 2 ? squareSite : classSite)
   const song = () => entries[index].id === 'song'
   function soundButtons() {
     const control = $('singVolume')
@@ -54,6 +66,7 @@ export function memories(
   function mute() {
     audio.toggle()
     track().mute()
+    network.sync()
     soundButtons()
   }
   function crouch(on: boolean) {
@@ -66,13 +79,15 @@ export function memories(
   function reset() {
     const a = site()
     const { x, z, yaw, pitch } = meeting.spawn
-    const spawn = cue
-      ? [x, z, yaw, pitch]
-      : index === 2
-        ? [-6.7, 6.66, -1, -0.028]
-        : index === 1
-          ? [0, 3.79, 0, -0.216]
-          : [0, 3.09, 2.17, -0.073]
+    const spawn = inDorm()
+      ? [dorm.spawn.x, dorm.spawn.z, dorm.spawn.yaw, dorm.spawn.pitch]
+      : cue
+        ? [x, z, yaw, pitch]
+        : index === 2
+          ? [-6.7, 6.66, -1, -0.028]
+          : index === 1
+            ? [0, 3.79, 0, -0.216]
+            : [0, 3.09, 2.17, -0.073]
     const pos = a.world(spawn[0], spawn[1])
     player.teleport(pos.x, pos.z, pos.y)
     input.clear()
@@ -86,6 +101,8 @@ export function memories(
     cue?.speech.cancel()
     cue = undefined
     sound.cancel()
+    objects = undefined
+    if (inDorm()) network.stop()
     player.radius = 0.28
     lesson('quiet')
     if (original) {
@@ -103,6 +120,7 @@ export function memories(
   function key(code: string) {
     if (['Escape', 'KeyR'].includes(code)) return back()
     if (!ready) return
+    if (code === 'KeyE') objects?.activate()
     if (code === 'KeyC') crouch(!lowPose)
     if (code === 'KeyV') mute()
     if (code === 'Home') reset()
@@ -110,6 +128,7 @@ export function memories(
   function visibility() {
     input.clear()
     if (!ready) return
+    if (inDorm()) network.visibility(document.hidden || box.hidden)
     if (document.hidden || box.hidden) track().pause()
     else track().resume()
   }
@@ -148,6 +167,12 @@ export function memories(
         </button>
       </div>
       <div id="walkHint" class="glass" hidden><kbd>WASD</kbd> 走动 <kbd>点击画面</kbd> 鼠标环顾 <kbd>C</kbd> 蹲下 <kbd>R</kbd> 相册</div>`
+    if (id === 'dorm') {
+      box.insertAdjacentHTML(
+        'beforeend',
+        '<button class="glass" id="stereoHint" disabled>走近窗边的音响</button>'
+      )
+    }
     $('toAlbum').onclick = back
     if (id === 'meeting') {
       cue = meetingCue(box, camera, audio.dialogue(), mute)
@@ -156,7 +181,7 @@ export function memories(
     lesson(id === 'square' ? 'quiet' : id)
     // Opening the switcher while standing among regular desks can otherwise
     // put the player inside the buffet. Both entrances share a clear threshold.
-    const atDoor = walked && classSite.local(player).x < -4
+    const atDoor = walked && (inDorm() || classSite.local(player).x < -4)
     if (!atDoor) reset()
     else {
       eye = 1.61
@@ -178,8 +203,9 @@ export function memories(
       }
       return
     }
+    if (inDorm()) objects = dormControls(box, camera, player, events, dormDoor, network.library, notify)
     $('walkTools').hidden = false
-    $('walkHint').hidden = !!cue
+    $('walkHint').hidden = !!cue || inDorm()
     $('walkLoading').hidden = true
     $('respawnMemory').onclick = reset
     $('memoryMap').onclick = map
@@ -209,17 +235,18 @@ export function memories(
     soundButtons()
   }
   function move(dt: number) {
-    if (!ready) return
+    if (!ready || network.open) return
     const outdoors = index === 2
     input.turn(dt)
     input.motion(motion, lowPose ? 1.05 : outdoors ? 3.25 : 1.86, lowPose ? 1.42 : outdoors ? 6 : 3.45)
     const jump = input.jump
     if (jump && lowPose) crouch(false)
-    player.step(dt, motion.x, motion.z, jump)
+    player.step(dt, motion.x, motion.z, jump, input.yaw)
     if (player.grounded) audio.walk(dt, Math.hypot(player.vx, player.vz))
     eye += ((lowPose ? 1.075 : 1.61) - eye) * (1 - Math.exp(-dt * 13))
-    camera.position.set(player.x, player.y + eye, player.z)
+    camera.position.set(player.x, elevation.update(player, dt) + eye, player.z)
     camera.rotation.set(input.pitch, input.yaw, 0, 'YXZ')
+    objects?.update()
     cue?.tick()
   }
   return {
@@ -232,8 +259,17 @@ export function memories(
       box.hidden = on
       visibility()
     },
+    get room() {
+      return ready ? entries[index].id : undefined
+    },
+    get crouched() {
+      return lowPose
+    },
     get finished() {
-      return ready && !(index === 2 ? inSquare(player, 0.2) : inClass(player, 0.26))
+      return (
+        ready &&
+        !(inDorm() ? inDormRoom(player, 0.28) : index === 2 ? inSquare(player, 0.2) : inClass(player, 0.26))
+      )
     },
     get t() {
       return track().t
@@ -246,6 +282,7 @@ export function memories(
         pos = a.local(player)
       return {
         entry: entries[index].id,
+        interactions: objects?.stats(),
         ready,
         time: track().t,
         quote: cue?.speech.stats(),

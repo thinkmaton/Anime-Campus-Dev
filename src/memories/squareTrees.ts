@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { Batch, paint, type Point } from '../world/outdoorsGeometry'
-import { trees, shrubs } from './squarePlan'
+import { trees, shrubs, hedge } from './squarePlan'
 import { rng } from '../engine/assets'
 
 // Clusters of painted leaves in crossed sprays, with no per-leaf meshes.
@@ -43,14 +43,14 @@ export function greenery(scene: T.Group, low: boolean) {
     leaves = new Batch(),
     rand = rng(75)
 
-  const cloud = (x: number, y: number, z: number, r: number, tint: number) => {
+  const cloud = (x: number, y: number, z: number, r: number, tint: number, spread = 1) => {
     const n = low ? 3 : 5
     for (let i = 0; i < n; i++) {
       const a = (i * Math.PI) / n + rand() * 0.3
-      const w = Math.cos(a) * r,
+      const w = Math.cos(a) * r * spread,
         d = Math.sin(a) * r
       const h = r * (0.49 + rand() * 0.22)
-      const lx = x + (rand() - 0.5) * 0.42 * r,
+      const lx = x + (rand() - 0.5) * 0.42 * r * spread,
         lz = z + (rand() - 0.5) * 0.42 * r
       leaves.quad(
         tint,
@@ -62,6 +62,8 @@ export function greenery(scene: T.Group, low: boolean) {
     }
   }
   for (const [x, z, h] of trees) {
+    // Keep the crowns along the southern edge clear of the building behind.
+    const spread = x < -12 ? 0.4 : 1
     const foot: Point = [x, 1, z],
       joint: Point = [x + 0.16, h * 0.35, z + 0.3]
     plant.box(0xd9c8b3, [x, 0.32, z], [2.5, 0.64, 2.4])
@@ -73,24 +75,33 @@ export function greenery(scene: T.Group, low: boolean) {
     for (let i = 0; i < 10; i++) {
       const a = i * 2.4,
         d = (0.26 + rand() * 0.12) * h * (1 - i * 0.1)
-      const top: Point = [x + Math.cos(a) * d, h * (0.59 + i * 0.037 + rand() * 0.07), z + Math.sin(a) * d]
+      const top: Point = [
+        x + Math.cos(a) * d * spread,
+        h * (0.59 + i * 0.037 + rand() * 0.07),
+        z + Math.sin(a) * d,
+      ]
       const mid: Point = [(top[0] + x) / 2, top[1] - h * 0.21, (top[2] + z) / 2]
       plant.beam(0x704d46, joint, mid, 0.22 - i * 0.01, 6)
       plant.beam(0x72534a, mid, top, 0.12, 5)
-      cloud(...top, h * (0.23 + 0.13 * rand()), i < 4 ? 0xabbcaa : i < 7 ? 0xcee4c6 : 0xfffee0)
+      cloud(...top, h * (0.23 + 0.13 * rand()), i < 4 ? 0xabbcaa : i < 7 ? 0xcee4c6 : 0xfffee0, spread)
     }
   }
-  for (const [j, { x, z, bench }] of shrubs.entries()) {
+  for (const [j, { x, z, benchX }] of shrubs.entries()) {
     plant.box(0xc0b7ac, [x, 0.27, z], [2.6, 0.54, 3.76])
     plant.box(0xefe1ce, [x, 0.55, z], [2.75, 0.12, 3.76])
     plant.beam(0x805443, [x, 0.6, z], [x, 2.5, z], 0.16)
     for (let i = 0; i < 3; i++)
       cloud(x + 0.21 * Math.sin(i + j), 1.15 + i * 0.73, z, 1.43 - i * 0.21, 0xbed1ab)
-    if (bench) {
-      for (let i = 0; i < 4; i++) plant.box(0xa6643b, [-14.09 + i * 0.13, 0.47, z], [0.113, 0.073, 2.6])
-      for (const k of [-1, 1]) plant.box(0x8a8681, [-13.89, 0.215, z + k], [0.42, 0.43, 0.19])
-    }
+    for (let i = 0; i < 4; i++) plant.box(0xa6643b, [benchX + (i - 1.5) * 0.13, 0.47, z], [0.113, 0.073, 2.6])
+    for (const k of [-1, 1]) plant.box(0x8a8681, [benchX, 0.215, z + k], [0.42, 0.43, 0.19])
   }
+  const { x, z, w, d } = hedge
+  plant.box(0xb8a897, [x, 0.145, z], [w - 0.06, 0.29, d - 0.06])
+  plant.box(0xf3e1cd, [x, 0.335, z], [w, 0.09, d])
+  plant.box(0x51844d, [x, 0.47, z], [w - 0.24, 0.21, d - 0.24])
+  const count = Math.ceil(d / 0.46)
+  for (let i = 0; i < count; i++)
+    cloud(x, 0.6, z + (i + 0.5 - count / 2) * ((d - 0.5) / count), 0.48, i % 3 ? 0xd7e7b3 : 0xbcca83)
   const canopy = new T.MeshBasicMaterial({
     map: spray(),
     vertexColors: true,

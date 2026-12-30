@@ -56,11 +56,12 @@ try {
     page.setDefaultTimeout(10000)
     await page.goto(prefix + (mobile ? base : '/') + '?qa=1')
     await page.waitForFunction(() => window.campusQA)
+    await click('#soloEdition')
     assert.equal(requests.filter((x) => /class14|actors-|room-|food-|square-/.test(x)).length, 0)
     await click('#memories')
     await page.waitForFunction(
       () =>
-        [...document.querySelectorAll('#prints img')].length === 4 &&
+        [...document.querySelectorAll('#prints img')].length === 5 &&
         [...document.querySelectorAll('#prints img')].every((i) => i.naturalWidth > 0)
     )
     await shot('album')

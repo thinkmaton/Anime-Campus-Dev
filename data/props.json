@@ -6,6 +6,12 @@
     "d": 177
   },
   "stands": true,
+  "climbingWall": {
+    "x": -277.5,
+    "z": 77,
+    "w": 8,
+    "d": 23
+  },
   "courts": [
     {
       "x": -32,

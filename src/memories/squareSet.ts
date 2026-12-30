@@ -2,6 +2,7 @@ import * as T from 'three'
 import { Batch, paint } from '../world/outdoorsGeometry'
 import { AnimeBuildingMaterial } from '../shaders/materials'
 import { flowers } from './squarePerimeter'
+import { schoolValues } from './squareMotto'
 import { dining, tiers, stage, court } from './squarePlan'
 import { rng } from '../engine/assets'
 
@@ -164,18 +165,12 @@ function screen(scene: T.Group) {
   glass.position.set(-4, 3.71, -17.74)
   scene.add(glass)
   letters(scene, '哲生文化广场', 10.45, 0.87, -4, 7.36, -17.84, 0, '#ea654d')
-  // Low motto wall at left of the stage seen in both 2019 and 2022.
-  const wall = new Batch()
-  wall.box(0xaf4e39, [0, 2.46, 0], [9, 4.92, 1.03])
-  wall.box(0x496d59, [0, 4.97, 0], [9.32, 0.23, 1.25])
-  for (const x of [-2.7, 0, 2.7]) wall.box(0x735551, [x, 2.55, 0.55], [2.38, 0.73, 0.05])
-  place(scene, wall, -15, -15.65)
-  letters(scene, '敢为人先', 7, 0.78, -15, 3.71, -15.08)
 }
 
 export function plaza(scene: T.Group, low: boolean) {
   paving(scene)
   forecourt(scene)
   screen(scene)
+  schoolValues(scene, low)
   flowers(scene, low)
 }

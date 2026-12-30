@@ -2,9 +2,11 @@
 The second-floor Class 14 interior uses a separate runtime asset.
 """
 from architecture import tone
+from academy_entry import portico
 from classroom import classroom, plant
 from doors import portal_wall
 from roofs import hip_roof
+from senior import SHAFT_LEFT, senior_hall, senior_lobbies, stair_bay, gallery_edge
 from stairs import stairs
 from study_details import classroom_detail, tall_glazing, exhibit
 from windows import window, row
@@ -77,33 +79,43 @@ def roofline(a,front,rear,side,second,science):
 def facade(a,front,gate,second):
     f=a.depth/2
     top=a.floor*a.n
+    senior = a.b['id'] in ('senior3', 'humanities') and a.lod < 2
+    if senior:
+        senior_hall(a, front, gate)
     for s in (-1,1):
         size=(a.width-gate)*.5
         x=s*(gate+size)*.5
-        solid(a,x,top/2,(front+f)/2,size,top,f-front,a.wall)
+        if not senior:
+            solid(a,x,top/2,(front+f)/2,size,top,f-front,a.wall)
         if a.lod<2:
-            a.box(x,.423,f,size+.04,.82,.22,'#c4c1b9')
-    solid(a,0,(top+a.floor)/2,(front+f)/2,gate,top-a.floor,f-front,a.wall)
+            if second:
+                a.box(s*(a.width+20.4)/4,.56,f,(a.width-20.4)/2,1.12,.22,'#c4c1b9')
+            else:
+                a.box(x,.423,f,size+.04,.82,.22,'#c4c1b9')
+    solid(a,0,(top+a.floor)/2,(front+f)/2,a.width if senior else gate,top-a.floor,f-front,a.wall)
     if a.lod==3:return
-    # Two masonry jambs leave the entry and the direct line to the classroom unobstructed.
-    for s in (-1,1):
-        for i in range(2):
-            x=s*(gate/2+.54+i*2.04)
-            solid(a,x,top*.5,f+.232,.61,top,.65,CREAM if second else '#f6e0c7')
-            a.box(x,.406,f+.232,.737,.805,.766,'#b1ab9f')
-            if a.lod==0:
-                for j in range(1,8):a.box(x,top*j/8,f+.57,.59,.035,.018,'#b5ab9e')
-        if second:
-            a.beam((s*gate*.5,top-.95,f+.22),(s*(gate*.5-.75),top-.27,f+.22),.38,.36,PEARL)
+    if second:
+        portico(a, front, gate)
+    else:
+        # Two masonry jambs leave the entry and line to the classroom clear.
+        for s in (-1,1):
+            for i in range(2):
+                x=s*(gate/2+.54+i*2.04)
+                solid(a,x,top*.5,f+.232,.61,top,.65,'#f6e0c7')
+                a.box(x,.406,f+.232,.737,.805,.766,'#b1ab9f')
+                if a.lod==0:
+                    for j in range(1,8):a.box(x,top*j/8,f+.57,.59,.035,.018,'#b5ab9e')
     for i in range(a.n):
         y=a.floor*i
         for j in range(a.bays):
             x=-a.width/2+a.bay*(j+.5)
             if abs(x)<gate/2+1.5:continue
-            glazing(a,x,y+2.06,f,a.bay*.61,1.97)
+            if not second or abs(x)>10.2:glazing(a,x,y+2.06,f,a.bay*.61,1.97)
+            if senior and abs(abs(x) - (a.width/2-a.b['academy']['sideWidth']-1.68)) < 2.05:continue
             if i or abs(x)>11:glazing(a,x,y+2.08,front,a.bay*.56,1.82,'rear')
-        if i:
+        if i and not second:
             a.box(0,y,f+.059,a.width,.15,.18,CREAM)
+    if second:return
     a.box(0,a.floor+1.2,f+.21,gate+1,.96,.37,'#a23025')
     a.sign(0,a.floor+1.21,f+.407,gate+.57,.739,a.b['name'])
     if a.lod<2:
@@ -111,6 +123,7 @@ def facade(a,front,gate,second):
         for i in (-1,1):
             glazing(a,i*gate*.31,a.floor*1.72,f,1.46,1.54)
         # The public hall has cross beams with suspended linear lights.
+        if senior:return
         for i in range(3):
             z=front+(i+.5)*(f-front)/3
             a.box(0,a.floor-.176,z,gate,.321,.203,PEARL)
@@ -157,13 +170,15 @@ def gallery(a,front,rear,side,science):
             y=j*a.floor
             x=inside-s*1.24
             a.box(x,y-.083,(front+rear)/2,2.54,.2,front-rear,PEARL)
+            # Keep the gallery corners open over the front and rear slabs.
+            rail_length = front-rear-(4.96 if a.b['id'] in ('senior3','humanities') else 0)
             # The elevated science garden replaces a section of the east parapet.
             if not (science and s>0 and j==1):
-                a.box(x-s*1.19,y+.5,(front+rear)/2,.16,.993,front-rear,a.wall)
-                a.box(x-s*1.19,y+1.025,(front+rear)/2,.223,.075,front-rear,PEARL)
-            if j==1:
+                a.box(x-s*1.19,y+.5,(front+rear)/2,.16,.993,rail_length,a.wall)
+                a.box(x-s*1.19,y+1.025,(front+rear)/2,.223,.075,rail_length,PEARL)
+            if j==1 or a.b['id'] in ('senior3','humanities'):
                 a.block(x,y-.083,(front+rear)/2,2.54,.2,front-rear)
-                if not (science and s>0):a.block(x-s*1.19,y+.515,(front+rear)/2,.19,1.07,front-rear)
+                if not (science and s>0 and j==1):a.block(x-s*1.19,y+.515,(front+rear)/2,.19,1.07,rail_length)
         for z in (rear+.29,front-.29):
             solid(a,inside-s*2.4,top*.5,z,.32,top,.32,a.wall)
 
@@ -178,7 +193,7 @@ def balconies(a,rear,front,gate,science):
             z=inner+direction*1.29
             w=a.width-2*c['sideWidth']
             a.box(0,y-.083,z,w,.256,2.58,PEARL)
-            if i==1:a.block(0,y-.083,z,w,.256,2.58)
+            if i==1 or a.b['id'] in ('senior3','humanities'):a.block(0,y-.083,z,w,.256,2.58)
             railZ=z+direction*1.19
             spans=[(-w/2+2.42,w/2-2.42)]
             if science and i==1:
@@ -187,6 +202,8 @@ def balconies(a,rear,front,gate,science):
                 a.box((l+r)/2,y+.47,railZ,r-l,.94,.18,a.wall)
                 a.box((l+r)/2,y+.988,railZ,r-l+.03,.09,.231,PEARL)
                 a.block((l+r)/2,y+.52,railZ,r-l,1.04,.217)
+                if a.b['id'] in ('senior3','humanities'):
+                    gallery_edge(a, l, r, y, railZ, direction)
         if science:
             # The exterior edge of the open U is a covered passage.
             x=-half+c['sideWidth']
@@ -334,6 +351,7 @@ def rear_wing(a,rear,half_room,open_room):
     back,half=-a.depth/2,a.width/2
     f=a.floor
     shared_room=open_room and 'class14' in a.b
+    upper_stairs = open_room and a.b['id'] in ('senior3', 'humanities')
     # Stair on the left of the centre classroom; turn left at the top.
     sx=-8.2
     if open_room:
@@ -367,20 +385,26 @@ def rear_wing(a,rear,half_room,open_room):
         y=j*f
         for s in (-1,1):
             l,r=((-half,-10.32 if not j else -14.1) if s<0 else (10.74,half))
+            if upper_stairs and j==1 and s<0:r=SHAFT_LEFT
             if open_room and j<=1:solid(a,(l+r)*.5,y+f*.5,(rear+back)*.5,r-l,f,rear-back,a.wall)
         if a.lod<2:
             for k in range(a.bays):
                 x=-half+(k+.5)*a.bay
+                if upper_stairs and j>=1 and SHAFT_LEFT-1.5<x<-12.6:continue
+                if upper_stairs and abs(abs(x) - (half-a.b['academy']['sideWidth']-1.68)) < 2.23:continue
                 if not open_room or j>=2 or (abs(x)>11.8 and not (j==1 and x<0 and x>-15)):
                     glazing(a,x,y+2.08,rear,a.bay*.68,1.88)
             if open_room and j==1 and not shared_room:
                 solid(a,2.24,1.5*f,rear,16.96,f,.19,a.wall)
                 for x in (-4,0,4,8):glazing(a,x,y+2.08,rear+.1,2.83,1.94)
-        if open_room and j==1:solid(a,0,2*f-.11,(rear+back)/2,a.width,.212,rear-back,PEARL)
+        if open_room and j==1 and not upper_stairs:
+            solid(a,0,2*f-.11,(rear+back)/2,a.width,.212,rear-back,PEARL)
     if open_room:
         if shared_room:memory_class(a,back,rear)
         else:solid(a,0,f,back+.093,a.width,2*f,.18,a.wall)
-        if a.n>2:a.box(0,(a.n+2)*f*.5,(back+rear)*.5,a.width,(a.n-2)*f,rear-back,a.wall)
+        if upper_stairs:
+            stair_bay(a, back, rear)
+        elif a.n>2:a.box(0,(a.n+2)*f*.5,(back+rear)*.5,a.width,(a.n-2)*f,rear-back,a.wall)
     else:a.box(0,a.n*f/2,(back+rear)/2,a.width,a.n*f,rear-back,a.wall)
     if a.lod<3:
         for y in range(a.n):
@@ -400,6 +424,9 @@ def academy(a):
     gallery(a,front,rear,c['sideWidth'],science)
     if a.lod<2:balconies(a,rear,front,gate,science)
     rear_wing(a,rear,c['roomHalf'],a.lod==0)
+    if science:
+        from senior import north_eaves
+        north_eaves(a)
     roofline(a,front,rear,c['sideWidth'],second,science)
     if a.lod<2:
         a.sign(0,3.27,rear+.26,3.58,.58,{'senior2':'高二 · 多媒体教室','science':'高三 · 物理','arts':'高三 · 语文'}[c['subject']])
@@ -412,4 +439,7 @@ def academy(a):
             for y,w,d,clr in [(.11,6.71,4.95,'#ddd4bd'),(.197,6.4,4.76,'#79b154')]:
                 a.box(x,y,z,w,.11,d,clr)
             a.block(x,.125,z,6.72,.25,4.95)
-        exhibit(a,front)
+        if a.b['id'] in ('senior3', 'humanities'):
+            senior_lobbies(a, front, rear)
+        else:
+            exhibit(a,front)

@@ -233,8 +233,16 @@ test('扫描各楼四面，封闭立面和装饰门不能穿透', () => {
           t < b.width / 2 - b.academy.frontDepth
         )
           continue
+        if (b.id==='gym' && nx===1 && Math.abs(t)<.94) continue
+        if (b.west && nx===b.west.facing && Math.abs(Math.abs(t)-b.west.axis)<2.25)continue
         if (b.kind === 'reading' && nx === -1 && Math.abs(t) < 1.92) continue
-        if (b.kind === 'canteen' && nz === 1 && Math.abs(t) < 1.86) continue
+        if (b.residence && nz === 1) {
+          const entrance = (b.residence.stairBay * b.length) / b.windows.bays
+          if (Math.abs(t - entrance) < b.residence.entranceWidth / 2) continue
+        }
+        if (b.kind === 'library' && nz === 1 && Math.abs(t) < 0.87) continue
+        if (b.id === 'canteen' && nz === 1 && Math.abs(t) < 1.86) continue
+        if (b.id === 'canteen3' && nz === 1 && Math.abs(t - b.entrance.doorX) < b.entrance.width / 2) continue
         // Curved elevations have varying depths. Test each chord, including side walls,
         // against the designed curve rather than a square bounding box.
         const front = (u) =>
@@ -260,3 +268,114 @@ test('扫描各楼四面，封闭立面和装饰门不能穿透', () => {
     }
   }
 })
+
+test('图书馆南门可开合，从台阶走至书架间再原路出馆', () => {
+  const { boxes, ramps, doors: [door], seats } = model('library')
+  const cx = door.x + door.w / 2
+  const leaf = { x: cx, y: door.y + door.h / 2, z: door.z, w: door.w, h: door.h, d: 0.1 }
+  const p = new Player([...boxes, leaf], ramps, bounds)
+  p.teleport(cx, door.z + 5)
+  run(p, 0, -4, 2)
+  assert.ok(p.z > door.z && p.z < door.z + 0.5)
+  Object.assign(leaf, { x: door.x, z: door.z - door.w / 2, w: 0.1, d: door.w })
+  walkTo(p, 'z', -5.5)
+  assert.ok(p.grounded && Math.abs(p.y - door.y) < 0.001)
+  run(p, 4, 0, 1)
+  assert.ok(p.x > 0.9 && p.x < 1.3, '第一排书架应挡住横向行走')
+  walkTo(p, 'x', cx)
+  walkTo(p, 'z', 7.1)
+  walkTo(p, 'x', 3)
+  assert.ok(seats.some((s) => Math.hypot(s.x - p.x, s.z - p.z) < 1.86 && Math.abs(s.y - p.y) < 0.75))
+  walkTo(p, 'x', cx)
+  walkTo(p, 'z', door.z + 4)
+  assert.ok(p.grounded && p.y === 0)
+})
+
+test('从宿舍入口连走五层折返梯，三楼寝室门可开合，外廊护栏防坠', () => {
+  const b = campus.find((v) => v.kind === 'dorm')
+  const {
+    boxes,
+    ramps,
+    doors: [door],
+  } = model(b.id)
+  const step = b.floorHeight,
+    cfg = b.residence
+  const sx = (cfg.stairBay * b.length) / b.windows.bays
+  const entry = sx - 1,
+    exit = sx + 1
+  const floor = (n) => (n - 1) * step + 0.045
+  const leaf = { x: door.x + door.w / 2, y: door.y + door.h / 2, z: door.z, w: door.w, h: door.h, d: 0.1 }
+  const p = new Player([...boxes, leaf], ramps, bounds)
+  p.teleport(entry, b.width / 2 + 5)
+  function level(n) {
+    assert.ok(p.grounded && Math.abs(p.y - floor(n)) < 0.002, '未抵达 ' + n + ' 楼，实际高度 ' + p.y)
+  }
+  walkTo(p, 'z', 4.95)
+  level(1)
+  for (let n = 2; n <= b.floors; n++) {
+    walkTo(p, 'x', entry)
+    walkTo(p, 'z', -2)
+    walkTo(p, 'x', exit)
+    walkTo(p, 'z', 4.93)
+    level(n)
+    if (n !== cfg.roomFloor) continue
+    assert.equal(door.y, floor(n))
+    walkTo(p, 'x', 0)
+    run(p, 0, -3, 1)
+    assert.ok(p.z > door.z && p.z < door.z + 0.5)
+    Object.assign(leaf, { x: door.x, z: door.z - door.w / 2, w: 0.1, d: door.w })
+    walkTo(p, 'z', 0.1)
+    walkTo(p, 'z', 4.95)
+    run(p, 0, 5, 0.8, 3)
+    level(n)
+    assert.ok(p.z < 6.3 && p.z > 5.8)
+    walkTo(p, 'z', 4.95)
+  }
+  for (let n = b.floors - 1; n >= 1; n--) {
+    walkTo(p, 'x', exit)
+    walkTo(p, 'z', -2)
+    walkTo(p, 'x', entry)
+    walkTo(p, 'z', 4.95)
+    level(n)
+  }
+  walkTo(p, 'z', b.width / 2 + 2)
+  assert.equal(p.y, 0)
+})
+
+for (const id of ['senior3', 'humanities'])
+  test(id + ' 门厅两侧和高层回廊双向通行', () => {
+    const b = campus.find((v) => v.id === id)
+    const { boxes, ramps } = model(id)
+    const p = new Player(boxes, ramps, bounds)
+    const front = b.width / 2 - b.academy.frontDepth
+    const rear = b.academy.rearDepth - b.width / 2
+    p.teleport(2, b.width / 2 + 2)
+    run(p, 0, -3, 3)
+    assert.ok(p.z > front + 1.1 && p.z < front + 1.8 && Math.abs(p.y - 0.45) < 0.01)
+    walkTo(p, 'z', front + 2.5)
+    walkTo(p, 'x', 4.1)
+    walkTo(p, 'z', front - 1.4)
+    walkTo(p, 'x', 0)
+    walkTo(p, 'z', b.width / 2 + 2)
+    const r = ramps[0],
+      hall = rear + 1.16
+    p.teleport(r.x, r.z + r.d / 2 + 1)
+    walkTo(p, 'z', r.z - r.d / 2 - 1)
+    walkTo(p, 'x', r.x - r.w)
+    walkTo(p, 'z', hall)
+    for (let i = 2; i < b.floors; i++) {
+      walkTo(p, 'x', -15.54)
+      walkTo(p, 'z', rear - 7.52)
+      walkTo(p, 'x', -18.02)
+      walkTo(p, 'z', hall)
+      assert.ok(Math.abs(p.y - (b.floorHeight * i + 0.045)) < 0.01)
+      walkTo(p, 'x', 0)
+    }
+    for (let i = b.floors - 2; i >= 1; i--) {
+      walkTo(p, 'x', -18.02)
+      walkTo(p, 'z', rear - 7.52)
+      walkTo(p, 'x', -15.54)
+      walkTo(p, 'z', hall)
+      assert.ok(Math.abs(p.y - (b.floorHeight * i + 0.045)) < 0.01)
+    }
+  })

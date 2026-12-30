@@ -1,4 +1,5 @@
 import { album } from '../memories/album'
+import { betaToken } from '../online/access'
 import visits from '../../data/visits.json'
 import { asset } from '../engine/assets'
 import './style.css'
@@ -24,6 +25,8 @@ const icons: Record<string, string> = {
   run: '<circle cx="16" cy="4.4" r="2"/><path d="m5 10 4-3 5 2-4 6 5 1 2 6M14 9l3 4h4M10 15l-3 5H2"/>',
   hand: '<path d="M8 12V4a1.5 1.5 0 013 0v7-8a1.5 1.5 0 013 0v8-6a1.5 1.5 0 013 0v7-4a1.5 1.5 0 013 0v7a7 7 0 01-7 7H9l-7-9q0-3 3-2l3 3z"/>',
   camera: '<path d="M3 6h5l2-3h4l2 3h5v14H3z"/><circle cx="12" cy="13" r="4"/>',
+  question:
+    '<title>？</title><path d="M7 7.6c0-6.3 10-6.4 10-.2 0 4.2-5 3.5-5 7" stroke-width="3.1"/><circle cx="12" cy="19" r="1.85" stroke="none" fill="currentColor"/>',
 }
 export const icon = (key: string) =>
   `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round">${icons[key]}</svg>`
@@ -45,6 +48,7 @@ export const prefs = {
   petals: true,
   birds: true,
   stats: false,
+  multiplayer: true,
 }
 try {
   Object.assign(prefs, JSON.parse(localStorage.getItem('summer-v1') || '{}'))
@@ -57,11 +61,11 @@ export function save() {
 export const qualities = ['低', '中', '高']
 export function mount() {
   $('ui').innerHTML = `
-    <div id="intro">
+    <div id="intro" class="choosing">
       <div class="brand">
         <svg viewBox="0 0 50 50" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.5">
         <circle cx="25" cy="25" r="23"/><path d="M8 23q12 1 17-4 5 5 17 4l-6 5H14zM16 29v9m6-9v9m6-9v9m6-9v9M13 38h24M17 17q8-9 16 0"/><circle cx="25" cy="11" r="2.8" stroke="none" fill="#ffe18b"/></svg>
-        <span>Anime Campus</span>
+        <span>Anime Campus</span><button hidden class="glass" id="changeEdition">切换版本</button>
       </div>
       <section id="title">
         <div class="kicker">${icon('pin')} 广东 · 中山纪念中学</div>
@@ -70,11 +74,12 @@ export function mount() {
         <path d="M172 25 256 4l-40 67-14-25z" fill="#ffdb66"/><path d="m172 25 84-21-58 35z" fill="#fff2ae"/><path d="m198 39 58-35-54 42-5 15z" fill="#fff"/><path d="m197 61 5-15 5 8z" fill="#ef9e3a"/>
         </svg></h1>
         <svg class="swoosh" viewBox="0 0 480 36" preserveAspectRatio="none"><path d="M2 30Q182 -2 429 9Q230 -8 112 10Q289 -6 478 15Q302 2 115 26L20 34l24-6Z" fill="#ffda63"/></svg>
-        <div class="actions"><button class="sun" id="play" disabled>${icon('play')}<span id="startText">准备中</span></button><button class="glass" id="exploreMap">${icon('map')}校园地图</button><button class="glass" id="memories">${icon('album')}14 班-忆往昔</button></div>
+        <div id="editionPicker"></div>
+        <div hidden id="homeActions" class="actions"><button class="sun" id="play" disabled>${icon('play')}<span id="startText">准备中</span></button><button class="glass" id="exploreMap">${icon('map')}校园地图</button><button class="glass" id="memories">${icon('album')}14 班-忆往昔</button></div>
       </section>
-      <button class="guide" id="help">${icon('key')} 操作说明</button>
+      <button hidden class="guide" id="help">${icon('key')} 操作说明</button>
     </div>
-    <div class="toolbar" id="homeTools">${circle('audio', '声音')}${landscapeButton(true)}${circle('full', '全屏')}${circle('settings', '游戏设置')}</div>
+    <div class="toolbar" id="homeTools"><button hidden class="glass" id="account">角色设置</button>${circle('audio', '声音')}${landscapeButton(true)}${circle('full', '全屏')}<button hidden class="round" id="settings" aria-label="游戏设置" title="游戏设置">${icon('settings')}</button></div>
     <div id="air" hidden>
       <button id="airMap" class="glass">${icon('map')}校园地图</button>
       <div id="airCaption"><div id="airIndex"></div><strong id="airTitle"></strong></div>
@@ -86,13 +91,28 @@ export function mount() {
     </div>
     <div id="memoryWorld" hidden></div>
     <div id="hud" hidden>
-      <button hidden id="classAlbum" class="glass">${icon('album')}14 班-忆往昔 <kbd>R</kbd></button>
-      <div class="glass" id="where">${icon('pin')}<span id="place"></span></div>
-      <div class="toolbar"><button class="round" id="playAudio" aria-label="声音"></button>${landscapeButton()}${circle('camera', '切换视角 F')}${circle('map', '校园地图 M')}${circle('pause', '暂停 Esc')}</div>
+      <div id="playerCorner">
+        <button id="playerCard" class="glass" data-avatar title="更换头像（仅保存在本机）">
+          <span class="portrait" aria-hidden="true">${icon('question')}<img id="playerPortrait" hidden alt=""></span>
+          <span id="playerId"></span>
+        </button>
+        <div class="glass" id="where">${icon('pin')}<span id="place"></span></div>
+        <button hidden id="classAlbum" class="glass">${icon('album')}14 班-忆往昔 <kbd>R</kbd></button>
+      </div>
+      <div id="selfName" hidden></div>
+      <div class="toolbar"><button class="round" id="playAudio" aria-label="声音"></button>${landscapeButton()}<button class="round" id="camera" aria-label="切换视角 F" title="按 F 切换第一人称和第三人称">${icon('camera')}<small><kbd>F</kbd><span id="viewHint">切至第三人称</span></small></button>${circle('map', '校园地图 M')}${circle('pause', '暂停 Esc')}</div>
       <i id="cross"></i>
       <div id="keys" class="glass"><kbd>WASD</kbd> 行走 <kbd>Shift</kbd> 奔跑 <kbd>空格</kbd> 跳跃 <kbd>E</kbd> 互动 <kbd>M</kbd> 地图</div>
       <div id="touch"><div id="pad"><b></b></div>${circle('run', '奔跑')}${circle('jump', '跳跃')}${circle('hand', '互动')}</div>
       <button id="action" class="glass" hidden></button>
+    </div>
+    <input hidden type="file" id="avatarFile" accept="image/png,image/jpeg,image/webp">
+    <div id="presenceStatus" class="glass" hidden>
+      <span id="presenceCount"></span>
+      <span id="nearestPlayer" title="最近玩家的方向和距离" hidden>
+        <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 1 18 18 10 14 2 18Z"/></svg>
+        <span></span>
+      </span>
     </div>
     <div id="overlay" hidden><div role="dialog" aria-modal="true" id="panel"></div></div>
     <button id="retrySound" class="glass" hidden>${icon('audio')}<span>轻触开启声音</span></button>
@@ -120,27 +140,32 @@ export function dialog(type: string, x: number, z: number, yaw: number, active: 
   }
   if (type === 'album') html += album()
   if (type === 'pause')
-    html += `<div class="stack"><button class="sun" id="continue">${icon('play')}继续探索</button><button id="atlas">校园地图</button><button id="pauseAlbum">${icon('album')}14 班-忆往昔</button><button id="reset">回到出生点</button><button id="options">游戏设置</button><button id="manual">操作说明</button><button id="home">返回标题</button></div>`
+    html += `<div class="stack"><button class="sun" id="continue">${icon('play')}继续探索</button><button id="atlas">校园地图</button><button id="pauseAlbum">${icon('album')}14 班-忆往昔</button><button id="reset">回到出生点</button>
+      <div class="avatarActions"><button id="changeAvatar" data-avatar title="仅保存在本机">更换头像</button><button id="clearAvatar" aria-label="恢复默认头像" title="恢复默认头像">重置</button></div>
+      <button id="options">游戏设置</button><button id="manual">操作说明</button><button id="home">返回标题</button></div>`
   if (type === 'rooms')
     html += `<div class="visitGrid">${visits.map((s, i) => `<button data-room="${i}"><img alt="" src="${asset('views/' + s.id + '.webp')}"/><span>${s.name}<small>${s.label}</small></span></button>`).join('')}</div><button id="backMap">${icon('map')} 返回校园地图</button>`
   if (type === 'map')
-    html += `<button id="rooms">${icon('pin')}室内与甲板 <span>9 处可到达</span> ›</button><div class="atlas"><div>${drawMap(x, z, yaw)}</div><div class="dest">${campus.places.map((p, i) => `<button data-place="${i}"><b>${i + 1}</b>${p.name}</button>`).join('')}</div></div><small>点选地点即可传送 · 红圈为当前位置 · 校园布局为示意</small>`
+    html += `<button id="rooms">${icon('pin')}室内与甲板 <span>${visits.length} 处可到达</span> ›</button><div class="atlas"><div>${drawMap(x, z, yaw)}</div><div class="dest">${campus.places.map((p, i) => `<button data-place="${i}"><b>${i + 1}</b>${p.name}</button>`).join('')}</div></div><small>点选地点即可传送 · 红圈为当前位置 · 校园布局为示意</small>`
   if (type === 'help')
-    html += `<p>从旧校门穿过，往左走到皓东堂。穿过正中的门就能进入教室，楼梯在右侧。</p>
+    html += `<p>穿过旧校门往左走可到皓东堂，教室正门右侧有楼梯。也可以在地图上选第 5 站「兰溪湖 · 状元桥」，走近黑白水鸟，按 E 或点「投喂水鸟」。</p>
    <div class="bindings">${[
      ['行走', 'W A S D'],
      ['看向四周', '鼠标或拖动'],
      ['奔跑', 'Shift'],
      ['跳跃', '空格'],
-     ['开关门 / 坐下', 'E'],
+     ['开关门、使用物品、投篮', 'E'],
      ['视角切换', 'F'],
      ['校园地图', 'M'],
      ['暂停', 'Esc'],
      ['14 班-忆往昔', 'R'],
+     ['回忆同场位置图', 'N'],
      ['性能面板', 'P'],
    ]
      .map(([a, b]) => `<div>${a}<kbd>${b}</kbd></div>`)
      .join('')}</div>
+   <p>在宿舍靠近物品，点击白点或对准后按 E。到篮球场捡球，面向篮筐，提示已瞄准时再次互动即可投篮。校服可在标题页的账号面板切换。</p>
+   <p>第一人称时点左上角的头像，或按 Esc 在暂停菜单选择「更换头像」。图片会自动居中裁剪，只保存在当前浏览器，不会上传。</p>
    <p>手机用左侧摇杆行走，右侧滑动转向，轻触跑步键切换奔跑。手机默认横屏。点右上角的手机图标切换横屏或竖屏，游戏会记住你的选择。</p>`
   if (type === 'settings') {
     const toggles = {
@@ -159,6 +184,7 @@ export function dialog(type: string, x: number, z: number, yaw: number, active: 
           `<label>${label}<input type="checkbox" data-option="${id}" ${prefs[id as keyof typeof prefs] ? 'checked' : ''}></label>`
       )
       .join('')}</div>
+    ${betaToken ? `<label class="field" id="multiplayerField"><span>多人同屏<small>共享位置、校服和账号 ID，游客使用临时编号</small></span><input data-option="multiplayer" type="checkbox" ${prefs.multiplayer ? 'checked' : ''}></label>` : ''}
     ${landscapeButton(true)}<button class="fill" id="screen">${icon('full')}切换全屏</button>
     <a id="studioLink" href="./teacher.html" target="_blank" rel="noopener">教师建模工作室 ↗</a>`
   }

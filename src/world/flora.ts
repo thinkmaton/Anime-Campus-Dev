@@ -180,6 +180,10 @@ export async function flora(scene: T.Scene, solids: Box[]) {
   }))
   const occupied = [
     ...willowPlots,
+    { x: -258, z: 222, w: 55, d: 41 },
+    { x: -124.5, z: -230, w: 117, d: 38 },
+    { x: -148.5, z: -197, w: 7, d: 28 },
+    { x: -134.5, z: -192, w: 21, d: 4 },
     { x: -117, z: 157, w: 6, d: 34 },
     { x: -134, z: 99, w: 16, d: 11 },
     props.gymPlaza,

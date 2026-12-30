@@ -8,6 +8,9 @@
   },
   "scripts": {
     "dev": "vite",
+    "dev:online": "node tools/dev-online.mjs",
+    "server:version": "node server/main.mjs version",
+    "test:dev-online": "node tests/dev-online.mjs",
     "preview": "vite preview",
     "build": "tsc --noEmit && vite build",
     "generate": "node tools/generate.mjs",

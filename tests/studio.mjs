@@ -127,7 +127,8 @@ try {
       await shot('landscape')
     }
     await press('header a')
-    await page.waitForSelector('#play:enabled')
+    await page.waitForSelector('#soloEdition:enabled')
+    assert.ok(await page.isHidden('#play'))
     assert.equal(page.url(), new URL('index.html', root).href)
     assert.equal(fetched, 1)
     await page.close()

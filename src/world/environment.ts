@@ -142,5 +142,5 @@ export async function environment(scene: T.Scene, renderer: T.WebGLRenderer) {
     sun.target.position.set(lastX, 0, lastZ)
     dirty()
   }
-  return { texture, boxes: lakes.boxes, update, dirty }
+  return { texture, boxes: lakes.boxes, seats: lakes.seats, update, dirty }
 }
