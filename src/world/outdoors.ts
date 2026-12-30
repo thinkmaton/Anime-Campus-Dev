@@ -1,3 +1,7 @@
+import { scholarsGarden } from './scholarsGarden'
+import { campusStones } from './campusStones'
+import { climbingWall } from './climbingWall'
+import { northLake } from './northLake'
 import { grade } from './elevation'
 import {
   BufferGeometry,
@@ -32,6 +36,7 @@ import { goal, grandstand, hoop, sports } from './outdoorsSports'
 
 interface Props {
   track: Footprint
+  climbingWall: Footprint
   stands?: boolean
   pools: Basin[]
   poolWalk: Footprint
@@ -52,6 +57,12 @@ export function createOutdoors(scene: Scene, roads: Walkway[], props: Props) {
   group.name = 'ENV_Campus'
   scene.add(group)
   const boxes: Solid[] = []
+  const garden = scholarsGarden(),
+    stones = campusStones(),
+    climbing = climbingWall(props.climbingWall),
+    north = northLake()
+  group.add(garden.group, stones.group, north.group, climbing.group)
+  boxes.push(...garden.boxes, ...stones.boxes, ...north.boxes, ...climbing.boxes)
   const solid = new MeshLambertMaterial({ vertexColors: true })
   const art = new MeshLambertMaterial({
     map: detailsMap(),
@@ -184,6 +195,7 @@ export function createOutdoors(scene: Scene, roads: Walkway[], props: Props) {
   instances('PROP_Lamp', lamppost(), lamps, 115)
   instances('INT_Bench', bench(), benches, 80)
   const seats = benches.map((p) => ({ x: p.x, y: grade(p.x, p.z) + 0.49, z: p.z, yaw: p.rotation + Math.PI }))
+  seats.push(...garden.seats, ...north.seats)
   const signs = lamps.filter((_, i) => i % 3 === 0)
   const fabric = banner()
   instances('PROP_BannerMount', fabric.solid, signs, 88)
@@ -238,6 +250,10 @@ export function createOutdoors(scene: Scene, roads: Walkway[], props: Props) {
     lastX = x
     lastZ = z
     lastLow = low
+    stones.update(x, z)
+    climbing.update(x, z, low)
+    north.update(x, z)
+    garden.group.visible = Math.hypot(x + 258, z - 222) < (low ? 55 : 85)
     const range = low ? 165 : 215
     gymFacade.visible = (x - props.gymPlaza.x) ** 2 + (z - props.gymPlaza.z) ** 2 < range ** 2
     poolside.visible = pool.visible =

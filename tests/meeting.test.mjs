@@ -11,10 +11,10 @@ test('班会逐字保留两句语录，相册和班级双门保留相同编号',
   const { album, entries } = (await runnerImport('./src/memories/album.ts')).module
   assert.deepEqual(
     entries.map((e) => e.id),
-    ['song', 'meal', 'square', 'meeting']
+    ['song', 'meal', 'square', 'meeting', 'dorm']
   )
   const ids = (atDoor) => [...album(atDoor).matchAll(/data-scene="(\d+)"/g)].map((match) => +match[1])
-  assert.deepEqual(ids(false), [0, 1, 2, 3])
+  assert.deepEqual(ids(false), [0, 1, 2, 3, 4])
   assert.deepEqual(ids(true), [0, 1, 3])
 })
 test('班会相册落点朝向讲台，沿初始方向退到后排不擦碰桌角', () => {

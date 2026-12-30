@@ -8,7 +8,7 @@ const data = (name) => JSON.parse(readFileSync(new URL('../data/' + name + '.jso
 const layout = data('campus_layout'),
   cfg = data('waterfront'),
   roads = data('roads')
-const { main, cross, square, arch, boxes } = planLakes(layout.lakes, roads, cfg)
+const { main, cross, square, arch, boxes, yixian, pavilion } = planLakes(layout.lakes, roads, cfg)
 const user = () => new Player(boxes, [], layout.bounds)
 
 function walk(p, axis, target, hz = 30) {
@@ -56,5 +56,39 @@ test('白拱桥可双向上下，桥拱顶与两岸有高差', () => {
     assert.ok(Math.abs(p.y - cfg.deckY - cfg.yixian.rise) < 0.05)
     walk(p, 'x', arch.x - side * (arch.w / 2 + 1))
     assert.equal(p.y, 0)
+  }
+})
+
+test('沿逸仙湖西岸从拱桥走到水榭，往返平台和连桥均有支撑', () => {
+  const { link, court } = pavilion
+  const bank = yixian.x - yixian.w / 2 - 2
+  const p = user()
+  p.teleport(bank, arch.z)
+  walk(p, 'z', link.z)
+  walk(p, 'x', court.x)
+  assert.ok(p.grounded && Math.abs(p.y - court.top) < 0.001)
+  walk(p, 'z', court.z + 1)
+  walk(p, 'z', court.z)
+  walk(p, 'x', link.x)
+  assert.ok(p.grounded && Math.abs(p.y - link.top) < 0.001)
+  walk(p, 'x', bank)
+  assert.equal(p.y, 0)
+})
+
+test('水榭的石栏、圆柱及连桥两侧的水面不能穿过', () => {
+  const { link, court, columns } = pavilion
+  const p = user()
+  for (const side of [-1, 1]) {
+    p.teleport(link.x, link.z)
+    for (let i = 0; i < 10; i++) p.step(0.18, 0, side * 7.1, i % 4 === 0)
+    assert.ok(Math.abs(p.z - link.z) < link.d / 2 - p.radius)
+    p.teleport(link.x - link.w / 2 - 1, link.z + side * 2.3)
+    for (let i = 0; i < 8; i++) p.step(0.15, 7.1, 0, i % 4 === 0)
+    assert.ok(p.x < link.x - link.w / 2)
+  }
+  for (const column of columns) {
+    p.teleport(column.x, court.z)
+    for (let i = 0; i < 30; i++) p.step(1 / 30, 0, 5 * Math.sign(column.z - court.z), false)
+    assert.ok(Math.abs(Math.abs(p.z - column.z) - column.d / 2 - p.radius) < 0.01)
   }
 })

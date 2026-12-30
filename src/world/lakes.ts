@@ -8,6 +8,7 @@ import { Batch, paint, randomSequence, type Point } from './outdoorsGeometry'
 import { detailsMap } from './outdoorsProps'
 import { bankLeaves, willow, fringe } from './lakesPlants'
 import { planLakes, type LakePlan, type Shore } from './lakesPlan'
+import { lakePavilion } from './lakePavilion'
 
 const stone = 0xe3dacf,
   ivory = 0xfff4e1,
@@ -117,8 +118,8 @@ function timberBridge(group: T.Group, plan: LakePlan, solid: T.Material) {
       n = z - d / 2,
       s = z + d / 2
     body.box(granite, [x, top - 0.168, z], [w, 0.314, d])
-    const u = w / 4.8,
-      v = d / 4.8
+    const u = w / 3.2,
+      v = d / 3.2
     planks.ground(0xffffff, l, n, r, s, top, w > d ? [0, 0, u, 0, u, v, 0, v] : [0, 0, 0, u, v, u, v, 0])
     if (i === 0) {
       for (const side of [-1, 1])
@@ -159,8 +160,12 @@ function timberBridge(group: T.Group, plan: LakePlan, solid: T.Material) {
     const len = e.end - e.start,
       mid = (e.end + e.start) / 2
     body.box(bronze, at(mid, 0.084), dims(len, 0.168, 0.144))
-    body.box(wood, at(mid, 0.988), dims(len, 0.084, 0.134))
-    body.box(0xd8815b, at(mid, 1.034), dims(len, 0.021, 0.143))
+    // Long timber capping and fine horizontal cables run along all four
+    // approaches. Leave their rail ends clear at the crossing.
+    body.box(wood, at(mid, 0.952), dims(len, 0.177, 0.155))
+    body.box(0xd8815b, at(mid, 1.056), dims(len, 0.033, 0.19))
+    body.box(bronze, at(mid, 0.854), dims(len, 0.026, 0.161))
+    for (const y of [0.29, 0.43, 0.57, 0.71]) body.box(0x8e9796, at(mid, y), dims(len, 0.012, 0.012))
     const n = Math.ceil(len / cfg.lanxi.panelSpacing)
     for (let i = 0; i <= n; i++) {
       const t = e.start + (len * i) / n
@@ -178,7 +183,12 @@ function timberBridge(group: T.Group, plan: LakePlan, solid: T.Material) {
       if (!i) continue
       const t0 = t - len / n + 0.047,
         t1 = t - 0.047
-      glass.quad(0x79c9bd, at(t0, 0.2), at(t1, 0.2), at(t1, 0.93), at(t0, 0.93))
+      glass.quad(0x79c9bd, at(t0, 0.2, 0.02), at(t1, 0.2, 0.02), at(t1, 0.84, 0.02), at(t0, 0.84, 0.02))
+      if (i % 2 && len > 4) {
+        const center = (t0 + t1) / 2
+        body.box(0x405453, at(center, 0.092, -0.074), dims(0.238, 0.098, 0.024))
+        body.box(0xffefd4, at(center, 0.092, -0.091), dims(0.16, 0.05, 0.013))
+      }
     }
     const baskets = Math.max(1, Math.round(len / cfg.lanxi.planterSpacing))
     for (let j = 0; j < baskets; j++)
@@ -259,11 +269,26 @@ function marbleBridge(group: T.Group, plan: LakePlan, solid: T.Material) {
       const x0 = x - (end - start) / count
       for (const [dy, w, color] of [
         [0.848, 0.125, ivory],
-        [0.23, 0.357, stone],
-        [0.412, 0.068, ivory],
+        [0.144, 0.253, stone],
+        [0.542, 0.068, ivory],
       ]) {
         b.beam(color, [x0, height(x0) + dy, z], [x, y + dy, z], w, 0)
       }
+      // The balustrade has a recessed stone panel below an open slot.
+      const base = height(x0)
+      for (const side of [-1, 1]) {
+        const zz = z + side * 0.063
+        const a = side > 0 ? x0 : x,
+          d = side > 0 ? x : x0
+        b.quad(
+          0xe1ded2,
+          [a, height(a) + 0.22, zz],
+          [d, height(d) + 0.22, zz],
+          [d, height(d) + 0.54, zz],
+          [a, height(a) + 0.54, zz]
+        )
+      }
+      if (i % 3 === 2) b.box(stone, [(x + x0) / 2, (y + base) / 2 + 0.68, z], [0.126, 0.239, 0.12])
     }
   }
   for (const side of [-1, 1]) {
@@ -274,6 +299,8 @@ function marbleBridge(group: T.Group, plan: LakePlan, solid: T.Material) {
     rail(left, right, zz, 36)
     rail(right, arch.x + arch.w / 2, zz, 21)
   }
+  const pavilion = lakePavilion(b, plan.pavilion)
+  mesh(group, 'ENV_YixianPavilion', pavilion.geometry, new T.MeshLambertMaterial({ map: pavilion.map }))
   mesh(group, 'ENV_YixianArch', b.finish(), solid)
 }
 
@@ -357,5 +384,12 @@ export function waterfront(scene: T.Scene, sky: T.Texture) {
     lanxi.visible = !inside && near(plan.lanxi)
     yixian.visible = !inside && near(plan.yixian)
   }
-  return { boxes: plan.boxes, update }
+  const { court, seats } = plan.pavilion
+  const benches = seats.map(({ x, z }) => ({
+    x,
+    z,
+    y: court.top + 0.45,
+    yaw: Math.atan2(x - court.x, z - court.z),
+  }))
+  return { boxes: plan.boxes, seats: benches, update }
 }

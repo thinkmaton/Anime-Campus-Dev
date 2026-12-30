@@ -2,6 +2,7 @@ import * as T from 'three'
 import { canvasMap, rng } from '../engine/assets'
 import type buildings from '../../data/buildings.json'
 import { classroom } from './classroom'
+import { seniorHall } from './seniorHall'
 type Building = (typeof buildings)[number]
 
 function panel(
@@ -165,6 +166,32 @@ function direction(text: string) {
   })
 }
 
+// The exact corridor in the reference is uncertain. Mount this panel along
+// the return wall so the view and path through the courtyard stay open.
+function hallMotto() {
+  return canvasMap(1024, 428, (ctx) => {
+    const wall = ctx.createLinearGradient(0, 0, 0, 428)
+    wall.addColorStop(0, '#511f1b')
+    wall.addColorStop(0.5, '#88382a')
+    wall.addColorStop(1, '#68261d')
+    ctx.fillStyle = wall
+    ctx.fillRect(0, 0, 1024, 428)
+    ctx.strokeStyle = '#b47952'
+    ctx.lineWidth = 5
+    ctx.strokeRect(12, 12, 1000, 404)
+    ctx.fillStyle = '#f6e9c9'
+    ctx.font = '44px "Kaiti SC", KaiTi, serif'
+    ctx.fillText('校　训', 72, 98)
+    ctx.font = 'bold 76px "Kaiti SC", KaiTi, serif'
+    ctx.shadowColor = '#311314'
+    ctx.shadowOffsetY = 5
+    for (const [line, text] of ['祖国高于一切', '才华贡献人类'].entries())
+      Array.from(text).forEach((glyph, i) =>
+        ctx.fillText(glyph, 155 + line * 155 + i * 103, 198 + line * 118)
+      )
+  })
+}
+
 export function campusRooms(b: Building) {
   const config = b.academy!
   const subject = config.subject,
@@ -173,6 +200,7 @@ export function campusRooms(b: Building) {
     front = -b.width / 2 + config.rearDepth,
     gate = b.width / 2 - config.frontDepth
   const group = new T.Group()
+  if (!second) seniorHall(group, b)
   // A tiled gallery and two narrow grass courts share a single repeating pattern.
   const tiles = canvasMap(512, 512, (c) => {
     c.fillStyle = '#b9b6ac'
@@ -217,12 +245,21 @@ export function campusRooms(b: Building) {
     lesson(subject)
   )
   for (const side of [-1, 1])
-    panel(group, side * 6.9, 1.87, gate - 0.302, 5.2, 1.5, notice(subject, side === -1), Math.PI)
+    panel(
+      group,
+      side * (second ? 6.9 : 8.1),
+      1.87,
+      gate - 0.302,
+      5.2,
+      1.5,
+      notice(subject, side === -1),
+      Math.PI
+    )
   panel(
     group,
     0,
-    3.35,
-    b.width / 2 + 0.01,
+    second ? 3.389 : 3.35,
+    b.width / 2 + (second ? -0.48 : 0.01),
     5.7,
     0.64,
     direction(
@@ -233,7 +270,10 @@ export function campusRooms(b: Building) {
           : '← 二楼     教室 ↑     书房 ↗'
     )
   )
-  if (second) panel(group, -14.862, 3.69, 4.6, 2.78, 0.49, direction('多媒体阶梯室'), Math.PI / 2)
+  if (second) {
+    panel(group, -14.862, 3.69, 4.6, 2.78, 0.49, direction('多媒体阶梯室'), Math.PI / 2)
+    panel(group, -2.884, 2.03, gate + 3.27, 4.29, 1.79, hallMotto(), Math.PI / 2)
+  }
   if (subject === 'science') panel(group, 0, 5.67, front + 0.27, 4.52, 0.58, direction('花影流年  →'))
   const wall = canvasMap(768, 384, (c) => {
     c.fillStyle = '#fbe8ba'

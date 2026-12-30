@@ -169,10 +169,16 @@ def curved_wing(a):
 def gym(a):
     """Wide, shallow metal gable as seen beside the outdoor swimming pools."""
     h, w, d = a.floor*a.n,a.width,a.depth
-    a.box(0,h/2,0,w,h,d,a.wall,shade=(.79,1.))
-    a.block(0,h/2,0,w,h,d)
+    opened = a.b['id'] == 'gym' and a.b.get('open') and a.lod == 0
+    if opened:
+        from gymInterior import shell as gym_shell, furnish
+        gym_shell(a)
+        furnish(a)
+    else:
+        a.box(0,h/2,0,w,h,d,a.wall,shade=(.79,1.))
+        a.block(0,h/2,0,w,h,d)
+        a.box(0,h-.136,0,w+2,.271,d+2,'#95a89f')
     a.box(0,.375,0,w+.16,.75,d+.16,'#c2baae')
-    a.box(0,h-.136,0,w+2,.271,d+2,'#95a89f')
     for s in (-1,1):
         a.beam((-w/2-1,h,s*(d/2+1)),(w/2+1,h,s*(d/2+1)),.17,.43,'#697f78')
         a.shape([(-w/2-1,h,s*(d/2+1)),(w/2+1,h,s*(d/2+1)),

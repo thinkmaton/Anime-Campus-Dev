@@ -23,9 +23,21 @@ def build(b, lod):
     elif b['id'] == 'laboratory':
         from laboratory import science_court
         science_court(a)
+    elif b['kind'] == 'library':
+        from library import library
+        library(a)
     elif b['kind'] == 'reading':
         from study_details import reading_room
         reading_room(a)
+    elif b['kind'] == 'westcourt':
+        from westcourt import westcourt
+        westcourt(a)
+    elif b['kind'] == 'dorm':
+        from dormitory import dormitory
+        dormitory(a)
+    elif b['id'] == 'canteen3':
+        from third_dining import third_dining
+        third_dining(a)
     elif b['kind'] == 'canteen':
         from dining import dining
         dining(a)

@@ -1,6 +1,6 @@
 # 校园资料索引
 
-[sources.json](sources.json) 收录 111 条公开资料的观察记录。同一篇文章可能分别用于分析门厅、外廊或楼层，记录数不等于独立来源数。每个 `id` 对应一项观察，供 [建筑参数](../data/buildings.json) 等配置的 `references` 数组引用。
+[sources.json](sources.json) 收录 113 条公开资料的观察记录。同一篇文章可能分别用于分析门厅、外廊或楼层，记录数不等于独立来源数。每个 `id` 对应一项观察，供 [建筑参数](../data/buildings.json) 等配置的 `references` 数组引用。
 
 - `url`、`source`、`accessed` 记录出处和查阅日期。链接移除了跟踪参数。11 条微信公众号资料仅保留平台地址，并标注 `urlScope: "platform"`。请按来源栏所列年份与主题检索。
 - `building`、`angle`、`description` 说明对象、视角和建模依据。`confidence` 只评价该项观察。高表示主管部门明确说明或画面可相互印证，中表示单篇图文或示意关系，低表示对象归属尚待核实。游戏内尺寸另见[校园分析](../docs/CAMPUS_ANALYSIS.md)。

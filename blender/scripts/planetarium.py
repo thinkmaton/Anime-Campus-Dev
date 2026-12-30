@@ -95,9 +95,13 @@ def facade(a, r, h):
             panel(lo, hi, start, start + .012, SASH, .024)
             for t in (lo, (lo + hi) * .5, hi - .035):
                 panel(t, t + .035, start, top, SASH, .04)
-            if door and base < .5:
-                panel(lo, hi, .12, .133, '#e7c681', .057)
-                panel(lo, hi, .145, .149, '#73a89d', .057)
+            if base < .5 and i in (0, 1, BAYS*2-2, BAYS*2-1):
+                # The paired safety stripes continue from the doors across the sidelights.
+                panel(lo, hi, .135, .146, '#ffe183', .057)
+                panel(lo, hi, .171, .182, '#f6d56a', .057)
+                if door:
+                    u = .052 if i == 0 else .932
+                    panel(u, u+.014, .19, .257, '#f6e7bd', .066)
         # Warm timber louvres along the side galleries, absent at the entrance.
         if 4 <= i < 2 * BAYS - 4 and a.lod < 2:
             panel(0, 1, .414, .572, '#80463c', .066)
@@ -110,10 +114,13 @@ def facade(a, r, h):
     if a.lod < 2:
         a.box(0, .465*h, r + .10, 3.28, 1.04, .48, IVORY, shade=(.78,1.))
         a.box(0, .465*h + .53, r + .10, 3.54, .14, .61, '#d6cbbc')
-        a.box(0, .465*h, r + .36, 2.73, .74, .10, '#aa642f')
-        a.sign(0, .465*h, r + .428, 2.65, .656, a.b['name'], '#a6482c', '#ffdf81')
+        a.box(0, .465*h, r + .36, 2.73, .74, .10, '#806a50')
+        a.sign(0, .465*h, r + .428, 2.65, .656, a.b['name'], '#51453f', '#ffda81')
         for sign in (-1, 1):
             a.box(1.505 * sign, .23*h, r + .023, .216, .46*h, .44, IVORY)
+            a.box(1.505 * sign, .716*h, r + .023, .17, .354*h, .362, IVORY)
+            a.box(1.505 * sign, .93*h, r + .031, .351, .298, .416, IVORY)
+        a.box(0, .934*h, r+.083, 3.38, .39, .36, IVORY, shade=(.68,1.))
 
 
 def canopy(a, inside, edge, y, rise, crown, top=False):
@@ -142,13 +149,24 @@ def canopy(a, inside, edge, y, rise, crown, top=False):
                     [(0, 1, 2)], tone(a.tiles, .77))
 
 
-def drum(a, radius, base, height, count):
+def drum(a, radius, base, height, count, masonry=False):
     """Alternating mullions and substantial piers on each clerestory."""
     sill = base + .135 * height
     band(a, (radius, base), (radius, sill), count, IVORY)
     band(a, (radius, sill), (radius, base + height), count, GLASS, tint=(.72,.36))
+    if masonry:
+        # Broad red-brick reveals between the windows of the lower drum.
+        for i in range(8):
+            angle = i*tau/8
+            for j in (-1, 0):
+                left, right = angle + j*.131, angle + (j+1)*.131
+                bottom, top = sill, base+height
+                a.shape([polar(left,radius+.035,bottom), polar(right,radius+.035,bottom),
+                         polar(right,radius+.035,top), polar(left,radius+.035,top)],
+                        [(0,1,2,3)], a.wall, [1.,1.,.62,.62])
     if a.lod >= 2:
         return
+    band(a, (radius+.05,base+height-.088), (radius+.05,base+height), count, IVORY)
     for i in range(count):
         angle = i*tau/count
         main = i % (count // 8) == 0
@@ -180,9 +198,9 @@ def planetarium(a):
         a.box(0, .11, wall+.244, 2.85, .13, .802, '#d6c4ae', omit='base')
         a.block(0, .11, wall+.244, 2.85, .13, .802)
     terrace = h + .112*rise
-    intermediate = h + .356*rise
-    clerestory = h + .476*rise
-    crown = h + .651*rise
+    intermediate = h + .336*rise
+    clerestory = h + .446*rise
+    crown = h + .614*rise
     canopy(a, wall, 1.103*r, h, terrace-h, .989*r)
     band(a, (.991*r, terrace), (.548*r, terrace), ring_count, '#bcaa92', tint=(1., .7))
     if a.lod < 2:
@@ -193,11 +211,11 @@ def planetarium(a):
         for radius in (.59, .905, .971):
             band(a, (radius*r, terrace+.012), (radius*r-.07, terrace+.012),
                  ring_count, '#e4cfa8' if radius == .59 else '#938274')
-    drum(a, .55*r, terrace, intermediate-terrace, (80, 48, 32, 16)[a.lod])
+    drum(a, .55*r, terrace, intermediate-terrace, (80, 48, 32, 16)[a.lod], masonry=True)
     canopy(a, .55*r, .652*r, intermediate, clerestory-intermediate, .453*r, top=True)
     drum(a, .453*r, clerestory, crown-clerestory, (80, 48, 32, 16)[a.lod])
-    canopy(a, .453*r, .527*r, crown, .235*rise, .142, top=True)
-    cap = [(.142,.886), (.215,.908), (.15,.924), (.225,.967), (.198,.99), (0.,1.)]
+    canopy(a, .453*r, .527*r, crown, .272*rise, .142, top=True)
+    cap = [(.142,.886), (.215,.908), (.125,.924), (.202,.94), (.233,.96), (.181,.984), (0.,1.)]
     for (rad, y), (rad2, y2) in zip(cap, cap[1:]):
         band(a, (rad, h + rise*y), (rad2, h + rise*y2), (16, 12, 8, 6)[a.lod],
-             tone(a.tiles, .86))
+             '#273f47' if y >= .924 else tone(a.tiles, .86))

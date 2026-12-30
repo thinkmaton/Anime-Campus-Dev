@@ -216,7 +216,7 @@ export function palms() {
 }
 
 // The east entrance and palm court correspond to the westward sight line at 01:26.
-export function gymEntrance(plaza: Footprint, gym: { position: number[]; length: number }) {
+export function gymEntrance(plaza: Footprint, gym: { position: number[]; length: number;open?:boolean }) {
   const b = new Batch()
   const boxes: Solid[] = []
   const plants: Placement[] = []
@@ -236,42 +236,92 @@ export function gymEntrance(plaza: Footprint, gym: { position: number[]; length:
   }
   b.box(stone, [wall + 0.865, 1.116, center], [1.73, 2.232, stepWidth])
   boxes.push(block(wall + 0.875, center, 1.75, stepWidth, 2.232))
+  // Cream stone stringers divide the east steps into three broad runs. The
+  // outer pair are narrow kerbs while the centre pair carry geometric relief.
   for (const side of [-1, 1]) {
     for (const dist of [3.24, 8.57]) {
-      b.beam(
-        cream,
-        [wall + 5.8, 0.28, center + side * dist],
-        [wall + 1.68, 2.53, center + side * dist],
-        0.225,
-        0
-      )
-      b.box(cream, [wall + 5.69, 0.29, center + side * dist], [0.33, 0.58, 0.34])
+      const zz = center + side * dist
+      const width = dist < 4 ? 0.78 : 0.28
+      const slope = (t: number, dy: number, dz = 0): Point => [
+        wall + 5.8 - t * 4.12,
+        0.28 + t * 2.25 + dy,
+        zz + dz,
+      ]
+      for (const shift of [-1, 0, 1]) {
+        const start = slope(0, shift ? 0.087 : 0, shift * (width / 2 - 0.043))
+        const end = slope(1, shift ? 0.087 : 0, shift * (width / 2 - 0.043))
+        b.beam(cream, start, end, shift ? 0.086 : 0.25, 0)
+      }
+      if (dist < 4) {
+        for (const dz of [-0.215, 0.215]) b.beam(stone, slope(0, -0.059, dz), slope(1, -0.059, dz), 0.28, 0)
+        for (let j = 0; j < 8; j++) {
+          const t = (j + 0.5) / 8
+          for (const s of [-1, 1]) {
+            const tip = slope(t, 0.169, s * 0.214)
+            for (const d of [-0.045, 0.045]) b.beam(0xe8d9bd, tip, slope(t + d, 0.169), 0.059, 0)
+          }
+        }
+      }
+      b.box(cream, [wall + 5.69, 0.29, zz], [0.33, 0.58, width + 0.09])
+      b.box(stone, [wall + 5.69, 0.566, zz], [0.39, 0.079, width + 0.12])
       for (let i = 0; i < 8; i++) {
         const px = wall + 5.56 - i * 0.525
         const y = 0.53 + 0.286 * i
-        boxes.push(block(px, center + side * dist, 0.525, 0.24, y))
+        boxes.push(block(px, zz, 0.525, width, y))
       }
     }
     b.box(red, [wall + 0.48, 4.73, center + side * 10.25], [0.88, 9.46, 2.5])
     b.box(stone, [wall + 0.52, 0.34, center + side * 10.25], [1, 0.68, 2.65])
   }
-  b.box(0x364653, [wall + 0.19, 5.45, center], [0.22, 6.51, 18.35])
+  if(gym.open){
+    for(const side of [-1,1]){
+      b.box(0x364653,[wall+.19,5.45,center+side*5.0875],[.22,6.51,8.175])
+      boxes.push(block(wall+.25,center+side*5.055,.52,8.11,8.58))
+    }
+    b.box(0x364653,[wall+.19,6.78,center],[.22,3.85,2])
+  }else{
+    b.box(0x364653, [wall + 0.19, 5.45, center], [0.22, 6.51, 18.35])
+    boxes.push(block(wall+.25,center,.52,18.22,8.58))
+  }
   b.box(cream, [wall + 0.44, 5.36, center - 9], [0.21, 6.38, 0.138])
   for (let bay = -4; bay <= 4; bay++) {
     const zz = center + bay * 2.0
+    if(gym.open && !bay){
+      b.box(0x8cc2d1,[wall+.33,6.665,zz],[.12,3.63,1.96])
+      b.box(cream,[wall+.44,5.36,zz+1],[.21,6.38,.138])
+      continue
+    }
     b.box(bay % 2 ? 0x67aabd : 0x8cc2d1, [wall + 0.33, 5.36, zz], [0.12, 6.24, 1.96])
     b.box(cream, [wall + 0.44, 5.36, zz + 1], [0.21, 6.38, 0.138])
     b.box(cream, [wall + 0.44, 3.57, zz], [0.19, 2.74, 0.094])
     for (const side of [-1, 1]) {
-      b.box(0xc9bf94, [wall + 0.54, 3.37, zz + side * 0.16], [0.11, 0.53, 0.055])
+      const handle = zz + side * 0.16
+      b.beam(0xd6c78e, [wall + 0.536, 3.09, handle], [wall + 0.536, 3.65, handle], 0.056, 8)
+      for (const y of [3.14, 3.6]) b.box(0x93876b, [wall + 0.478, y, handle], [0.114, 0.046, 0.042])
     }
   }
   for (const y of [4.91, 6.62, 8.16]) b.box(cream, [wall + 0.42, y, center], [0.14, 0.117, 18.5])
   b.box(red, [wall + 0.88, 8.95, center], [1.81, 1.54, 23.6])
   b.box(0x993933, [wall + 0.88, 8.22, center], [1.94, 0.165, 23.72])
+  // Projecting canopy, white soffit ribs and sheltered door piers follow the
+  // axes of the three stair runs. Nothing extends into the plaza route.
+  b.box(cream, [wall + 1.54, 8.12, center], [3.1, 0.174, 22.36])
+  b.box(red, [wall + 3.06, 8.13, center], [0.19, 0.34, 22.53])
+  b.box(stone, [wall + 1.585, 8.328, center], [3.19, 0.075, 22.56])
+  for (const side of [-1, 1]) {
+    for (const dz of [3, 9]) {
+      const z = center + side * dz
+      b.box(cream, [wall + 0.56, 5.105, z], [0.51, 5.88, 0.52])
+      b.box(stone, [wall + 0.559, 2.461, z], [0.65, 0.457, 0.67])
+      b.box(cream, [wall + 0.56, 2.74, z], [0.678, 0.106, 0.709])
+      b.box(stone, [wall + 0.715, 7.738, z], [0.88, 0.27, 0.712])
+      b.box(cream, [wall + 1.746, 7.89, z], [2.62, 0.29, 0.398])
+      b.beam(cream, [wall + 0.804, 7.35, z], [wall + 1.722, 7.88, z], 0.262, 0)
+      boxes.push(block(wall + 0.557, z, 0.668, 0.7, 8.04))
+    }
+  }
   b.box(0x708784, [wall + 0.55, 10.82, center], [1.07, 1.92, 23.54])
   for (let i = -7; i < 8; i++) b.box(0x364653, [wall + 1.12, 10.8, center + 1.52 * i], [0.12, 1.02, 1.37])
-  boxes.push(block(wall + 0.25, center, 0.52, 18.22, 8.58))
   for (const side of [-1, 1]) boxes.push(block(wall + 0.5, center + side * 10.25, 1, 2.64, 9.46))
   const gardenX = wall + 6.72
   const middle = (gardenX + x + w / 2) / 2

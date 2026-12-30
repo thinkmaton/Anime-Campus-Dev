@@ -1341,5 +1341,29 @@
     "confidence": "高",
     "license": "仅供考据，未获游戏使用或再分发授权。",
     "allowedInGame": false
+  },
+  {
+    "id": "dorm-posters",
+    "url": "https://mp.weixin.qq.com/s/nkELUcLuQHI150SsauagZA",
+    "source": "中山纪念中学《同心筑雅室 文明塑新风》",
+    "accessed": "2026-12-30",
+    "description": "学校公开的宿舍文化建设月海报可见双层床、护栏和梯子。插画只能作为类型参考。",
+    "building": "宿舍",
+    "angle": "室内示意",
+    "confidence": "中",
+    "license": "仅供考据，未获游戏使用或再分发授权。",
+    "allowedInGame": false
+  },
+  {
+    "id": "dorm-beds",
+    "url": "https://mp.weixin.qq.com/s/j92nlXAP0k3rfjNJ2lEfmw",
+    "source": "中山纪念中学 2026 级高一新生军训报到指南",
+    "accessed": "2026-12-30",
+    "description": "蚊帐规格说明床铺长 2 米、宽 0.9 米。另有床下摆鞋的说明。",
+    "building": "宿舍",
+    "angle": "床铺尺寸",
+    "confidence": "高",
+    "license": "仅供考据，未获游戏使用或再分发授权。",
+    "allowedInGame": false
   }
 ]

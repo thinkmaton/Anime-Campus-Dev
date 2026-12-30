@@ -435,20 +435,21 @@
       "width": 2.8,
       "height": 1.85
     },
-    "wall": "#f2cb99",
+    "wall": "#c96648",
     "wallMaterial": "brick",
     "roof": {
-      "color": "#287d6e",
+      "color": "#b5b7b3",
       "height": 2.6,
-      "style": "hip"
+      "style": "flat-parapet"
     },
-    "open": false,
+    "open": true,
     "references": [
       "guide"
     ],
     "confidence": {
       "location": "estimated",
-      "geometry": "placeholder",
+      "geometry": "photo-inspired",
+      "readingRoom": "estimate",
       "dimensions": "estimate"
     }
   },
@@ -516,14 +517,14 @@
       "height": 1.6,
       "style": "shallow"
     },
-    "open": false,
+    "open": true,
     "references": [
       "guide",
       "aerial-bv1qa4y1f7ak"
     ],
     "confidence": {
       "location": "estimated",
-      "geometry": "placeholder",
+      "geometry": "photo-inspired",
       "dimensions": "estimate"
     }
   },
@@ -618,20 +619,20 @@
   {
     "id": "senior1",
     "name": "高一学堂",
-    "kind": "teaching",
+    "kind": "westcourt",
     "position": [
-      -264,
+      -258,
       0,
-      179
+      160
     ],
     "rotation": 0,
-    "length": 56,
-    "width": 17,
+    "length": 28,
+    "width": 52,
     "height": 15.8,
     "floors": 3,
     "floorHeight": 4.2,
     "windows": {
-      "bays": 13,
+      "bays": 7,
       "width": 2.8,
       "height": 1.85
     },
@@ -642,7 +643,7 @@
       "height": 3.2,
       "style": "hip"
     },
-    "open": false,
+    "open": true,
     "references": [
       "guide",
       "new-wing"
@@ -651,6 +652,11 @@
       "location": "relative",
       "geometry": "photo-inspired",
       "dimensions": "estimate"
+    },
+    "west": {
+      "facing": -1,
+      "wingDepth": 8,
+      "axis": 11
     }
   },
   {
@@ -806,9 +812,9 @@
     "name": "第一餐厅",
     "kind": "canteen",
     "position": [
-      -117,
+      -245,
       0,
-      -203
+      -239
     ],
     "rotation": 0,
     "length": 54,
@@ -847,39 +853,47 @@
   },
   {
     "id": "dorm",
-    "name": "学生公寓",
+    "name": "学生宿舍",
     "kind": "dorm",
     "position": [
-      -229,
+      -117,
       0,
-      -214
+      -203
     ],
     "rotation": 0,
-    "length": 65,
-    "width": 16,
-    "height": 19.8,
+    "length": 57.2,
+    "width": 13.6,
+    "height": 18.22,
     "floors": 5,
     "floorHeight": 3.5,
     "windows": {
-      "bays": 15,
-      "width": 2.8,
-      "height": 1.85
+      "bays": 13,
+      "width": 1.03,
+      "height": 1.38
     },
-    "wall": "#e3926c",
+    "wall": "#bc5e40",
     "wallMaterial": "brick",
     "roof": {
-      "color": "#287d6e",
-      "height": 2.3,
-      "style": "hip"
+      "color": "#d9d4c9",
+      "style": "flat-parapet",
+      "height": 0.72
     },
-    "open": false,
+    "open": true,
     "references": [
-      "guide"
+      "guide",
+      "dorm-beds",
+      "dorm-posters"
     ],
     "confidence": {
       "location": "estimated",
-      "geometry": "placeholder",
+      "geometry": "photo-inspired",
       "dimensions": "estimate"
+    },
+    "residence": {
+      "stairBay": -2,
+      "galleryZ": 3.4,
+      "roomFloor": 3,
+      "entranceWidth": 2.8
     }
   },
   {
@@ -1102,6 +1116,74 @@
     ],
     "confidence": {
       "location": "estimated",
+      "geometry": "photo-inspired",
+      "floors": "reported",
+      "dimensions": "estimate"
+    }
+  },
+  {
+    "id": "comprehensive",
+    "name": "综合教学楼",
+    "kind": "westcourt",
+    "position": [
+      -294,
+      0,
+      160
+    ],
+    "rotation": 0,
+    "length": 30,
+    "width": 52,
+    "height": 22.2,
+    "floors": 5,
+    "floorHeight": 3.8,
+    "windows": {
+      "bays": 7,
+      "width": 2.8,
+      "height": 1.85
+    },
+    "wall": "#bd583e",
+    "wallMaterial": "brick",
+    "roof": {
+      "color": "#287d6e",
+      "height": 3.2,
+      "style": "hip"
+    },
+    "open": true,
+    "references": [
+      "guide",
+      "new-wing"
+    ],
+    "confidence": {
+      "location": "relative",
+      "geometry": "photo-inspired",
+      "dimensions": "estimate"
+    },
+    "west": {
+      "facing": 1,
+      "wingDepth": 8,
+      "axis": 11
+    }
+  },
+  {
+    "id": "canteen3",
+    "name": "第三餐厅",
+    "kind": "canteen",
+    "position": [-302, 0, -177],
+    "rotation": 90,
+    "length": 34,
+    "width": 16,
+    "height": 14.14,
+    "floors": 3,
+    "floorHeight": 4.5,
+    "windows": { "bays": 6, "width": 3.45, "height": 2.16 },
+    "wall": "#c96648",
+    "wallMaterial": "brick",
+    "roof": { "color": "#938c7e", "style": "flat-parapet", "height": 0.64 },
+    "entrance": { "x": -12.5, "doorX": -14.95, "width": 1.42, "steps": 6, "rise": 0.16, "run": 0.36 },
+    "open": true,
+    "references": ["guide", "dining-third"],
+    "confidence": {
+      "location": "relative",
       "geometry": "photo-inspired",
       "floors": "reported",
       "dimensions": "estimate"

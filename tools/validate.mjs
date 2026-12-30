@@ -30,6 +30,14 @@ for (const item of src) {
 assert.equal(new Set(buildings.map((b) => b.id)).size, buildings.length)
 assert(config.places.some((p) => p.id === config.spawn))
 assert.equal(config.units, 'm')
+const wall = read('data/props.json').climbingWall
+const smallGym = buildings.find((b) => b.id === 'smallgym')
+const approach = config.places.find((p) => p.id === 'climbingWall')
+assert.ok(wall && smallGym && approach, '攀岩墙需要场地、依附的小球馆和地图落点')
+assert.equal(wall.x + wall.w / 2, smallGym.position[0] - smallGym.length / 2)
+assert.ok(Math.abs(wall.z - smallGym.position[2]) + wall.d / 2 <= smallGym.width / 2)
+assert.ok(approach.x < wall.x - wall.w / 2 && Math.abs(approach.z - wall.z) < wall.d / 2)
+assert.ok(-Math.sin(approach.yaw) > 0.95, '攀岩墙落点应面向小球馆西墙')
 const destinations = read('data/visits.json')
 const ship = read('data/ship.json')
 assert.ok(ship.references.every((k) => ids.has(k)))
@@ -69,9 +77,29 @@ for (const b of [...buildings, { id: 'flora' }, { id: 'class14' }]) {
         data.boxes.every((o) => Object.values(o).every(Number.isFinite) && Math.min(o.w, o.d, o.h) > 0),
       id
     )
-    if (b.open && b.kind === 'canteen') assert.ok(data.seats.length > 0 && data.boxes.length > 10, id)
+    if (b.open && b.kind === 'westcourt') assert.ok(data.boxes.length >= 10 && data.signs.length, id)
+    else if (b.open && (b.kind === 'canteen' || b.kind === 'gym'))
+      assert.ok(data.seats.length > 0 && data.boxes.length > 10, id)
+    else if (b.open && b.kind === 'library')
+      assert.ok(data.seats.length && data.doors.length && data.boxes.length > 10, id)
     else if (b.open && b.kind === 'reading') assert.ok(data.signs.length > 0 && data.boxes.length > 4, id)
     else if (b.open) assert.ok(data.ramps.length && data.doors.length, id)
+    if (id === 'canteen3') {
+      const { x, doorX, width, steps, rise, run } = b.entrance
+      assert.ok(config.places.some((p) => p.id === id && p.name === b.name))
+      assert.ok(doorX + width / 2 < x && doorX - width / 2 > -b.length / 2)
+      assert.ok(
+        data.signs.some((s) => s.text === '入口' && s.x < doorX),
+        '第三餐厅入口牌应在开门左侧'
+      )
+      assert.ok(data.signs.some((s) => s.vertical && s.text === b.name && Number.isFinite(s.yaw)))
+      assert.ok(
+        data.ramps.some(
+          (r) => r.x === x && r.axis === 'z' && r.from === steps * rise && r.to === 0 && r.d === steps * run
+        ),
+        '第三餐厅台阶应衔接首层地面'
+      )
+    }
   }
   let last = Infinity
   for (let k = 0; k < (id === 'flora' || id === 'class14' ? 1 : 4); k++) {
@@ -140,7 +168,7 @@ console.log({
   total,
   saved: ((1 - total / before) * 100).toFixed(1) + '%',
 })
-for (const id of ['song', 'meal', 'square', 'meeting']) {
+for (const id of ['song', 'meal', 'square', 'meeting', 'dorm']) {
   const preview = 'public/assets/views/class14-' + id + '.webp'
   const data = readFileSync(preview)
   assert.equal(data.toString('ascii', 8, 12), 'WEBP')
@@ -148,6 +176,28 @@ for (const id of ['song', 'meal', 'square', 'meeting']) {
 }
 
 // Validate the classroom configuration independently from the rendered actor.
+const dorm = read('data/dorm.json')
+assert.ok(dorm.references.every((k) => ids.has(k)))
+const residence = buildings.find((b) => b.id === dorm.campus.building)
+assert.ok(residence?.open && residence.residence && residence.kind === 'dorm')
+const residenceFloor = (residence.residence.roomFloor - 1) * residence.floorHeight + 0.045
+const residenceMeta = read(dir + residence.id + '.json')
+const roomDoor = residenceMeta.doors.find((d) => d.name === 'INT_door_dorm')
+assert.equal(roomDoor?.y, residenceFloor)
+assert.equal(residenceMeta.ramps.length, 2 * (residence.floors - 1))
+assert.deepEqual(dorm.campus.offset, [0, residenceFloor, 0])
+assert.equal(dorm.campus.rotation, 0)
+const bedVisit = destinations.find((s) => s.id === 'class14-dorm')
+assert.deepEqual(bedVisit?.view, [
+  residence.position[0] + dorm.spawn.x,
+  residence.position[2] + dorm.spawn.z,
+  dorm.spawn.yaw,
+  dorm.spawn.pitch,
+  residence.position[1] + residenceFloor,
+])
+assert.ok(config.places.some((p) => p.id === residence.id))
+assert.deepEqual(dorm.bed, { width: 0.9, length: 2 })
+assert.ok([...Object.values(dorm.spawn), ...Object.values(dorm.speaker)].every(Number.isFinite))
 const meeting = read('data/meeting.json')
 assert.equal(meeting.speaker, '蔡老师')
 assert.ok(meeting.phrases.length && meeting.phrases.every((line) => typeof line === 'string' && line.trim()))

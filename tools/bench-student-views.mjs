@@ -99,6 +99,7 @@ try {
     )
     await page.goto(url + '?qa=1')
     await page.waitForFunction(() => window.campusQA && window.studentView)
+    await page.tap('#soloEdition')
     await page.tap('#memories')
     for (const [i, group] of views.entries()) {
       await page.tap('[data-scene="' + i + '"]')

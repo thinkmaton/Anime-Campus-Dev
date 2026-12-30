@@ -1,12 +1,15 @@
 import * as T from 'three'
 import buildings from '../../data/buildings.json'
 import room from '../../data/class14.json'
+import dorm from '../../data/dorm.json'
 import plaza from '../../data/zhesheng.json'
 import { place, type Position } from './placement'
 import type { Box } from '../player/physics'
 import { solids, type WalkPlan } from './walk'
+import type { DormAction } from './dorm'
 
 export const classSite = place(room.campus, buildings),
+  dormSite = place(dorm.campus, buildings),
   squareSite = place(plaza, buildings)
 export const plazaFootprint = squareSite.obstacle({
   x: 0,
@@ -18,12 +21,14 @@ export const plazaFootprint = squareSite.obstacle({
 })
 type Activity = {
   walk: WalkPlan
+  interactions?: DormAction[]
+  stop?: () => void
   speaker?: () => { level: number; mouth: number }
   update: (time: number, level: number, eye: T.Vector3, camera: T.Camera) => void
 }
 export type Lesson = 'quiet' | 'song' | 'meal' | 'meeting'
 type Zone = ReturnType<typeof place>
-type Key = Lesson | 'square'
+type Key = Lesson | 'square' | 'dorm'
 export function inClass(p: Position, pad = 0) {
   return (
     Math.abs(p.y - classSite.y) < 1.16 &&
@@ -36,6 +41,10 @@ export function inSquare(p: Position, pad = 0) {
     Math.abs(p.x - squareSite.x) < plazaFootprint.w / 2 + pad &&
     Math.abs(p.z - squareSite.z) < plazaFootprint.d / 2 + pad
   )
+}
+export function inDormRoom(p: Position, pad = 0) {
+  const { x, y, z } = dormSite.local(p)
+  return Math.abs(y) < 1.18 && Math.abs(x) < 2.1 + pad && z > -6.65 - pad && z < 3.4 + pad
 }
 function release(scene: T.Group) {
   const materials = new Set<T.Material>(),
@@ -66,7 +75,7 @@ export function activities(scene: T.Scene, boxes: Box[], dirty: () => void) {
   const eye = new T.Vector3()
   function reindex() {
     boxes.length = fixed
-    boxes.push(...classroom.boxes, ...square.boxes)
+    boxes.push(...classroom.boxes, ...square.boxes, ...bedroom.boxes)
     dirty()
   }
   function region(site: Zone) {
@@ -77,6 +86,7 @@ export function activities(scene: T.Scene, boxes: Box[], dirty: () => void) {
     let pending: Promise<void> = Promise.resolve()
     const zoneBoxes: Box[] = []
     function clear() {
+      content?.stop?.()
       if (group) release(group)
       group = content = undefined
       zoneBoxes.length = 0
@@ -98,9 +108,11 @@ export function activities(scene: T.Scene, boxes: Box[], dirty: () => void) {
       async function load(key: Key) {
         try {
           const built =
-            key === 'square'
-              ? (await import('./square')).square(next, low)
-              : await (await import('./room')).classroom(next, key, low)
+            key === 'dorm'
+              ? (await import('./dorm')).bedroom(next)
+              : key === 'square'
+                ? (await import('./square')).square(next, low)
+                : await (await import('./room')).classroom(next, key, low)
           if (token !== serial) {
             release(next)
             return
@@ -131,23 +143,34 @@ export function activities(scene: T.Scene, boxes: Box[], dirty: () => void) {
         if (!content) return
         site.local(cam.position, eye)
         content.update(time, level, eye, cam)
+        if (content.interactions) {
+          // Furniture updates its local boxes in place. The player and camera
+          // share the corresponding world boxes, including moving door leaves.
+          for (const [i, box] of content.walk.boxes.entries()) {
+            Object.assign(zoneBoxes[i], site.obstacle(box))
+          }
+        }
       },
     }
   }
   const classroom = region(classSite),
+    bedroom = region(dormSite),
     square = region(squareSite)
-  let lesson: Lesson = 'quiet'
+  let lesson: Lesson | 'dorm' = 'quiet'
   function stream(x: number, z: number, low: boolean) {
     const classDistance = Math.hypot(x - classSite.x, z - classSite.z)
     const squareDistance = Math.hypot(x - squareSite.x, z - squareSite.z)
     return Promise.all([
-      classroom.request(classDistance < 35 ? lesson : '', low),
+      bedroom.request(Math.hypot(x - dormSite.x, z - dormSite.z) < 40 ? 'dorm' : '', false),
+      classroom.request(classDistance < 35 && lesson !== 'dorm' ? lesson : '', low),
       square.request(squareDistance < 76 ? 'square' : '', low),
     ])
   }
   return {
     stream,
-    setLesson(key: Lesson) {
+    dormRoom: () => bedroom.data,
+    setLesson(key: Lesson | 'dorm') {
+      if (lesson === 'dorm' && key !== 'dorm') bedroom.data?.stop?.()
       lesson = key
     },
     update(time: number, t: number, level: number, cam: T.Camera) {
@@ -155,6 +178,7 @@ export function activities(scene: T.Scene, boxes: Box[], dirty: () => void) {
       if (lesson === 'quiet') classroom.update(time, 0, cam)
       else classroom.update(t, level, cam)
       square.update(time, 0, cam)
+      bedroom.update(time, 0, cam)
     },
     stats() {
       return {
