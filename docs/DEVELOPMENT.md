@@ -18,6 +18,7 @@
 | npm run test:mobile | 构建后测横竖屏、摇杆、音频和班会人声。可先运行 npx playwright-core install webkit，再用 npm run test:mobile -- --webkit |
 | npm run test:memories | 构建后测四项回忆、进出、音频、暂停和资源释放。检查合唱原声加载和跨循环播放，另用生成的波形验证本机选取 |
 | npm run test:dev-online | 在独立的本机环境中验证前端只连本次 API、后端版本、两名校友互见与管理员登录。需要 Chrome 和空闲的 5195 端口 |
+| node tests/pages-offline.mjs | 暂停联机期间，构建后在本机模拟正式 Pages 地址，检查内测提示、单机漫游和零外部请求。可追加其他构建目录一起测试 |
 | node tests/editions.mjs | 真实浏览器对接临时服务，检查首屏、错码重试、切换版本、令牌失效及单机版无 API 请求 |
 | node tests/waterfowl.mjs | 构建后在状元桥检查两只水鸟的游走、连续投喂与谷粒消失，覆盖键盘和触屏模拟 |
 | node tests/online.mjs | 用内存数据库、虚构账号和合成波形检查宿舍碰撞、投稿、审核、跨浏览器收听和手机模拟 |

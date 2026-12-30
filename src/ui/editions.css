@@ -172,6 +172,13 @@
 #insteadSolo {
   display: flex;
   width: 100%;
+}
+#insteadSolo.sun {
+  height: 44px;
+  border-radius: 13px;
+  margin-bottom: 4px;
+}
+#insteadSolo:not(.sun) {
   color: #226c74;
   font-size: 14px;
   padding: 7px;

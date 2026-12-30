@@ -1,17 +1,18 @@
-// Only the official Pages build defaults to the shared service. Copies
-// and offline previews require an explicit endpoint of their own.
+// The public site stays offline unless the release explicitly opts in.
+// Local test endpoints must never enable networking on Pages.
 const officialGame =
   import.meta.env.PROD &&
   location.origin === 'https://thinkmaton.github.io' &&
-  location.pathname.startsWith('/Anime-Campus/')
-const endpoint =
-  import.meta.env.VITE_CAMPUS_API ||
-  (officialGame
-    ? 'https://shushengwuwu.cn/api'
-    : import.meta.env.DEV && ['127.0.0.1', 'localhost'].includes(location.hostname)
+  (location.pathname === '/Anime-Campus' || location.pathname.startsWith('/Anime-Campus/'))
+const pagesAPI = import.meta.env.VITE_PAGES_ONLINE === 'true' ? 'https://shushengwuwu.cn/api' : ''
+const endpoint = officialGame
+  ? pagesAPI
+  : import.meta.env.VITE_CAMPUS_API ||
+    (import.meta.env.DEV && ['127.0.0.1', 'localhost'].includes(location.hostname)
       ? 'http://127.0.0.1:8787'
       : '')
 
+export const pagesPaused = officialGame && !pagesAPI
 export const hasService = !!endpoint
 // The beta pass lives only in the current tab. It is independent of the
 // account session and is never part of a URL, preferences or a save file.

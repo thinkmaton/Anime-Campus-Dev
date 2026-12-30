@@ -62,7 +62,8 @@ Dev 仓库的 Pages 流程只发布静态站。推送源码或发布前端都不
 | CAMPUS_PORT | API 端口，默认 8787 |
 | CAMPUS_ORIGIN | 允许访问 API 的页面源，默认 `http://127.0.0.1:5173`。多个来源用英文逗号分隔，逐项填写协议、域名和非默认端口，不带路径或通配符 |
 | CAMPUS_TRUST_LOOPBACK_PROXY | 默认关闭。仅当 API 绑定回环、受信任的本机代理始终覆盖 `X-Real-IP` 时设置为 `1`。按单个合法 IP 限流，缺失或异常时使用连接地址 |
-| VITE_CAMPUS_API | 显式指定的绝对 API 基址，末尾不加斜杠。只填写公开地址，禁止放入凭据。未配置时仅官方 Pages 路径默认使用指定域名，本机开发版连接本机端口，其他静态预览默认只开放单机版 |
+| VITE_CAMPUS_API | 指定本地联调或其他预览环境使用的 API 基址，末尾不加斜杠，不含凭据。正式 Pages 忽略此变量 |
+| VITE_PAGES_ONLINE | 正式 Pages 的联机开关，默认关闭。只有构建时明确设为 `true` 才启用公网接口 |
 
 ## 设置或更换内测码
 
@@ -103,9 +104,10 @@ ECS 私测需要 `server/` 的四个源码文件（含 `presence.mjs`）和独�
 
 ### GitHub Pages 与 ECS 的分工
 
-- 游戏和模型由 GitHub Pages 提供。正式构建在 `https://thinkmaton.github.io/Anime-Campus/` 下使用 `https://shushengwuwu.cn/api`。只有进入内测版才发起联机请求。其它来源及路径需要显式配置自己的服务。
-- ECS 提供联机接口。Nginx 将 `/api/` 反代到回环端口，去掉 `/api` 前缀，覆盖 `X-Real-IP`，保留 `Origin`、`Authorization`、`X-Campus-Beta` 和 `X-Track`。正文上限 20 MiB 可容纳 6 分钟单声道采样。禁止缓存 API 响应，不把凭据、账号库、投稿音频或后端代码放进 Pages。
-- 同一 Node 进程同时允许本机私测和官方 Pages 的页面源，两个入口共用账号库、审核记录和内存中的玩家位置。浏览器来源只包含协议、主机和端口，授权仍依赖内测令牌及账号会话。
+- 游戏和模型由 GitHub Pages 提供。正式站 `https://thinkmaton.github.io/Anime-Campus/` 暂停公网联机，点击「内测版」只显示提示，可直接进入单机版。此时没有内测码输入框，也不会请求校友服务。
+- 待备案和公网接口就绪后，构建时设置 `VITE_PAGES_ONLINE=true` 并重新发布，正式站才会使用 `https://shushengwuwu.cn/api`。开发者本机联调和 SSH 隧道不受此开关影响。
+- 开放公网时，ECS 提供联机接口。Nginx 将 `/api/` 反代到回环端口，去掉 `/api` 前缀，覆盖 `X-Real-IP`，保留 `Origin`、`Authorization`、`X-Campus-Beta` 和 `X-Track`。正文上限 20 MiB 可容纳 6 分钟单声道采样。禁止缓存 API 响应，不把凭据、账号库、投稿音频或后端代码放进 Pages。
+- 如果同一 Node 进程同时允许本机私测和官方 Pages 的页面源，两个入口共用账号库、审核记录和内存中的玩家位置。浏览器来源只包含协议、主机和端口，授权仍依赖内测令牌及账号会话。
 - 中国内地服务器在对外提供服务前需完成[备案或接入](https://help.aliyun.com/zh/icp-filing/basic-icp-service/product-overview/what-is-an-icp-filing)。证书签发、域名解析和备案是不同步骤。发布前核实个人信息告知、保存期限、未成年人授权及私密撤下渠道，见 [安全说明](../SECURITY.md)。
 - 上线核对时用浏览器检查 `/api/health`、预检、游客互见、切换版本与离场。无内测令牌的 `/api/tracks` 应返回 403。先检查证书包含两个域名，再核对续期定时器与 Nginx 重载钩子。
 
